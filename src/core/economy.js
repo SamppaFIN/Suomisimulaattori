@@ -3,9 +3,10 @@
  *
  * Lähtötaso on viritetty vuoden 2024 lukuihin: BKT 276 mrd €, julkiset menot 57,6 % ja
  * velka 82,1 % BKT:stä. Vaikutukset ovat pelimäisiä yksinkertaistuksia, eivät ennusteita.
- * Kaikki eurot ovat vuoden 2024 rahaa.
+ * Kaikki eurot ovat vuoden 2024 rahaa. Pelaa toisin -moodissa lähtötaso on pelaajan oma (world.js).
  */
 import { MAX_AGE } from './demography.js';
+import { holds } from './conditions.js';
 
 const AGES = MAX_AGE + 1;
 const GDP_2024 = 276;
@@ -36,16 +37,22 @@ const sumAges = (h, from, to) => {
 };
 
 export class Economy {
-    constructor(data, histogram, rng) {
+    /** @param start vaihtoehtohistorian perintö { index, debt, unemployment, flags }; oletus on todellinen vuosi 2024 */
+    constructor(data, histogram, rng, start) {
         this.data = data;
         if (!histogram) return;
+        this.basePopulation = sumAges(histogram, 0, MAX_AGE);
+        this.index0 = start ? start.index : 1;
+        /** Talouden koko suhteessa todelliseen vuoteen 2024. */
+        this.size = start ? (this.index0 * this.basePopulation) / ((data.series.vakiluku.at(2024) * 1000) / 100) : 1;
+        this.flags = start ? start.flags : null;
+        const gdp0 = GDP_2024 * this.size;
         this.policy = defaultPolicy();
         this.lastPolicy = { ...this.policy };
-        this.debt = (GDP_2024 * 82.1) / 100;
-        this.gdp = GDP_2024;
-        this.gdpPerCapita = GDP_2024;
+        this.debt = (gdp0 * (start ? start.debt : 82.1)) / 100;
+        this.gdp = gdp0;
         this.productivity = 1;
-        this.unemployment = 9.2;
+        this.unemployment = start ? Math.max(4, start.unemployment + 0.8) : 9.2;
         this.interest = 0.0165;
         this.stock = { koulutus: 100, sote: 100, perhe: 100 };
         this.approval = 52;
@@ -67,10 +74,10 @@ export class Economy {
         this.news = [];
         this.newsLog = [];
         this.budget = { elakkeet: 37, sote: 36.5, koulutus: 17, perhe: 7, turva: 14, alue: 1.6, muut: 42.4, korot: 3.7 };
-        this.revenue = (GDP_2024 * 53.2) / 100;
-        this.spending = (GDP_2024 * 57.6) / 100;
+        for (const k of Object.keys(this.budget)) this.budget[k] *= this.size;
+        this.revenue = (gdp0 * 53.2) / 100;
+        this.spending = (gdp0 * 57.6) / 100;
         this.base = this.measure(histogram);
-        this.basePopulation = sumAges(histogram, 0, MAX_AGE);
     }
 
     static deserialize(data, json) {
@@ -112,7 +119,7 @@ export class Economy {
         for (const [key, raw] of Object.entries(effects)) {
             const [value, years] = Array.isArray(raw) ? raw : [raw, lasting[key] ?? 1];
             if (key === 'mieliala') this.mood += value;
-            else if (key === 'velka') this.debt += value;
+            else if (key === 'velka') this.debt += value * this.size;
             else this.effects.push({ key, value, from: year, to: year + years });
         }
     }
@@ -135,7 +142,7 @@ export class Economy {
     }
 
     gdpPerCapitaIndex(count) {
-        return this.gdp / GDP_2024 / ((count || this.basePopulation) / this.basePopulation);
+        return ((this.gdp / (GDP_2024 * this.size)) * this.index0) / ((count || this.basePopulation) / this.basePopulation);
     }
 
     stepYear(year, stats, rng) {
@@ -158,7 +165,7 @@ export class Economy {
         this.productivity *= 1 + growth / 100;
         this.level = (this.level ?? 1) * (1 + shock / 100);
         const before = this.gdp / this.lastPeople;
-        this.gdp = GDP_2024 * (m.labour / this.base.labour) * (rate / EMPLOYMENT_2024) * this.productivity * this.level;
+        this.gdp = GDP_2024 * this.size * (m.labour / this.base.labour) * (rate / EMPLOYMENT_2024) * this.productivity * this.level;
         // Suhdannekuopasta toivutaan osittain
         this.level += (1 - this.level) * 0.12;
 
@@ -172,8 +179,9 @@ export class Economy {
             perhe: 7 * (m.children / b.children) * wage * (p.perhe / 100),
             turva: (6 + 0.95 * this.unemployment) * (m.people / b.people) * wage * (p.turva / 100),
             alue: 0.045 * p.alue * wage,
-            muut: 42.4 * (0.35 * (m.people / b.people) * wage + 0.65 * (this.gdp / GDP_2024)) + this.effect('menot', year) * wage,
+            muut: 42.4 * (0.35 * (m.people / b.people) * wage + 0.65 * (this.gdp / (GDP_2024 * this.size))) + this.effect('menot', year) * wage,
         };
+        for (const k of Object.keys(this.budget)) this.budget[k] *= this.size;
         const target = Math.min(0.055, 0.026 + Math.max(0, this.debtRatio() - 90) * 0.0002);
         this.interest += (target - this.interest) * 0.12;
         this.budget.korot = this.debt * this.interest;
@@ -242,7 +250,7 @@ export class Economy {
     scheduleEvents(year, rng) {
         if (this.pending || this.lost || year > 2097) return;
         if (year >= this.nextDecision) {
-            const free = this.data.decisions.filter((d) => !this.used.includes(d.id) && (!d.alkaen || year >= d.alkaen));
+            const free = this.data.decisions.filter((d) => !this.used.includes(d.id) && (!this.flags || holds(d.ehto, (key) => this.flags[key])) && (!d.alkaen || year >= d.alkaen));
             if (free.length) {
                 this.pending = free[rng.int(free.length)].id;
                 this.used.push(this.pending);
@@ -271,7 +279,7 @@ export class Economy {
 
     record() {
         return {
-            gdp: this.gdp, gdpIndex: this.gdp / GDP_2024 / (this.lastPeople / this.basePopulation), unemployment: this.unemployment,
+            gdp: this.gdp, gdpIndex: this.gdpPerCapitaIndex(this.lastPeople), unemployment: this.unemployment,
             tax: this.policy.vero, spending: this.spendingShare, debt: this.debtRatio(), approval: this.approval,
         };
     }
@@ -280,7 +288,7 @@ export class Economy {
     grade(stats, start) {
         const clamp = (v) => Math.max(0, Math.min(1, v));
         const years = Math.max(1, stats.year - 2024);
-        const growth = (Math.pow(this.record().gdpIndex, 1 / years) - 1) * 100;
+        const growth = (Math.pow(this.record().gdpIndex / this.index0, 1 / years) - 1) * 100;
         const outside = (s) => 1 - s.centres;
         const inPower = this.inPower || (this.lost?.vuosi ?? stats.year) - 2024;
         const parts = [

@@ -1,11 +1,10 @@
-/** Aikajana: väestökäyrä 1800–2100, aikakaudet, tapahtumat ja nykyhetki. */
+/** Aikajana: väestökäyrä 1800–2100, tapahtumat, omat käännekohdat ja nykyhetki. */
 import { END_YEAR, FIRST_FUTURE_YEAR, START_YEAR } from '../core/engine.js';
 
 export class Timeline {
     constructor(canvas, input, data) {
         this.canvas = canvas;
         this.input = input;
-        this.eras = data.eras;
         this.events = data.events;
         input.min = START_YEAR;
         input.max = END_YEAR;
@@ -21,7 +20,8 @@ export class Timeline {
         return Math.round(START_YEAR + Math.max(0, Math.min(1, t)) * (END_YEAR - START_YEAR));
     }
 
-    draw(history, year, reached) {
+    /** @param alt vaihtoehtohistoria: { start, real, news, log }, tai null */
+    draw(history, year, reached, alt = null) {
         const { canvas } = this;
         const ratio = Math.min(2, devicePixelRatio || 1);
         const w = canvas.clientWidth;
@@ -42,13 +42,14 @@ export class Timeline {
         const f0 = X(FIRST_FUTURE_YEAR);
         c.fillStyle = 'rgba(243, 199, 102, 0.09)';
         c.fillRect(f0, 0, w - 6 - f0, base);
-        if (reached < FIRST_FUTURE_YEAR && w > 620) {
+        if (reached < FIRST_FUTURE_YEAR && w > 620 && !alt) {
             c.fillStyle = '#d9c48f';
             c.textAlign = 'center';
             c.fillText('Tästä eteenpäin päätät sinä', (f0 + w - 6) / 2, base / 2 + 4);
         }
 
         let max = 6.2e6;
+        if (alt) for (const r of alt.real.values()) if (r.year < FIRST_FUTURE_YEAR) max = Math.max(max, r.population);
         for (const r of history.values()) if (r.year <= reached) max = Math.max(max, r.population);
         const Y = (p) => base - (p / max) * (base - 13);
         const area = (from, to, color) => {
@@ -66,12 +67,27 @@ export class Timeline {
         const lastKnown = Math.min(END_YEAR, reached);
         area(START_YEAR, lastKnown, '#27404f');
         if (year > START_YEAR) area(START_YEAR, Math.min(year, lastKnown), '#5f879f');
-        for (const e of this.events) {
-            c.fillStyle = e.vakava ? '#ff9b8a' : '#eef4f7';
+        if (alt) {
+            // Todellinen väkiluku katkoviivana haarautumisesta eteenpäin
             c.beginPath();
-            c.arc(X(e.vuosi + (e.kk - 1) / 12), 6, e.vakava ? 2.6 : 2, 0, Math.PI * 2);
-            c.fill();
+            for (let y = alt.start; y < FIRST_FUTURE_YEAR; y++) {
+                const r = alt.real.get(y);
+                if (r) c.lineTo(X(y), Y(r.population));
+            }
+            c.strokeStyle = '#c6d3db';
+            c.lineWidth = 1.25;
+            c.setLineDash([2, 3]);
+            c.stroke();
+            c.setLineDash([]);
         }
+        const dot = (e, color, r) => {
+            c.fillStyle = color;
+            c.beginPath();
+            c.arc(X(e.vuosi + (e.kk - 1) / 12), 6, r, 0, Math.PI * 2);
+            c.fill();
+        };
+        for (const e of alt ? [...this.events.filter((v) => v.vuosi < alt.start), ...alt.news] : this.events) dot(e, e.vakava ? '#ff9b8a' : '#eef4f7', e.vakava ? 2.6 : 2);
+        if (alt) for (const e of alt.log) dot(e, '#f3c766', 3.4);
 
         c.fillStyle = '#9db0bd';
         c.textBaseline = 'alphabetic';

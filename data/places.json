@@ -1,5 +1,5 @@
 {
-  "kuvaus": "Asutusmalli. kaupungit: väkiluku tuhansina, nykyrajoihin pyöristetty arvio. maakunnat: väkiluku tuhansina nykyisellä aluejaolla; ennen vuotta 1980 arvio. Luovutettu Karjala ja Petsamo vain ajalta, jolloin ne kuuluivat Suomeen.",
+  "kuvaus": "Asutusmalli. kaupungit: väkiluku tuhansina, nykyrajoihin pyöristetty arvio. maakunnat: väkiluku tuhansina nykyisellä aluejaolla; ennen vuotta 1980 arvio. Luovutettu Karjala ja Petsamo: vuoden 1939 jälkeiset luvut ovat keksittyjä ja käytössä vain, jos alue säilyy Pelaa toisin -moodissa.",
   "kaupungit": [
     { "nimi": "Helsinki", "maakunta": "Uusimaa", "lat": 60.17, "lon": 24.94, "vaki": { "1800": 4, "1850": 20.7, "1900": 91.2, "1950": 368.5, "1980": 483.7, "2000": 555.5, "2024": 684 } },
     { "nimi": "Espoo", "maakunta": "Uusimaa", "lat": 60.205, "lon": 24.66, "vaki": { "1800": 2, "1900": 5, "1950": 23, "1980": 137.4, "2000": 213.3, "2024": 320.9 } },
@@ -27,8 +27,8 @@
     { "nimi": "Rovaniemi", "maakunta": "Lappi", "lat": 66.503, "lon": 25.729, "vaki": { "1800": 0.2, "1900": 1, "1939": 7, "1944": 7, "1945": 3, "1950": 14, "1980": 52, "2000": 57, "2024": 65.7 } },
     { "nimi": "Kemi", "maakunta": "Lappi", "lat": 65.736, "lon": 24.564, "vaki": { "1800": 0, "1869": 0.2, "1900": 1.5, "1950": 24, "1980": 26.8, "2000": 23.6, "2024": 19.2 } },
     { "nimi": "Maarianhamina", "maakunta": "Ahvenanmaa", "lat": 60.1, "lon": 19.944, "vaki": { "1800": 0, "1861": 0.1, "1900": 1.2, "1950": 6, "1980": 9.6, "2000": 10.5, "2024": 11.8 } },
-    { "nimi": "Viipuri", "maakunta": "Luovutettu Karjala", "lat": 60.71, "lon": 28.75, "vaki": { "1800": 0, "1811": 0, "1812": 2.9, "1840": 4.6, "1860": 5.8, "1870": 12.6, "1890": 18.1, "1910": 48, "1920": 53.6, "1939": 74.4 } },
-    { "nimi": "Sortavala", "maakunta": "Luovutettu Karjala", "lat": 61.703, "lon": 30.69, "vaki": { "1800": 0, "1811": 0, "1812": 0.4, "1900": 1.4, "1939": 4.7 } }
+    { "nimi": "Viipuri", "maakunta": "Luovutettu Karjala", "lat": 60.71, "lon": 28.75, "vaki": { "1800": 0, "1811": 0, "1812": 2.9, "1840": 4.6, "1860": 5.8, "1870": 12.6, "1890": 18.1, "1910": 48, "1920": 53.6, "1939": 74.4, "1950": 92, "1970": 145, "1990": 186, "2024": 212 } },
+    { "nimi": "Sortavala", "maakunta": "Luovutettu Karjala", "lat": 61.703, "lon": 30.69, "vaki": { "1800": 0, "1811": 0, "1812": 0.4, "1900": 1.4, "1939": 4.7, "1970": 11, "2024": 16 } }
   ],
   "maakunnat": {
     "Uusimaa":             { "1800": 105, "1812": 115, "1900": 300, "1950": 665, "1980": 1145, "2000": 1395, "2024": 1783 },
@@ -50,7 +50,7 @@
     "Kainuu":              { "1800": 15,  "1812": 17,  "1900": 45,  "1950": 95,  "1980": 100,  "2000": 90,   "2024": 69.6 },
     "Lappi":               { "1800": 15,  "1812": 17,  "1900": 60,  "1939": 135, "1950": 167, "1980": 195, "2000": 191, "2024": 176 },
     "Ahvenanmaa":          { "1800": 12,  "1812": 12.5, "1900": 24, "1950": 22,  "1980": 22.8, "2000": 25.8, "2024": 30.6 },
-    "Luovutettu Karjala":  { "1800": 0,   "1811": 0,   "1812": 125, "1900": 300, "1939": 410 },
-    "Petsamo":             { "1800": 0,   "1919": 0,   "1920": 1.5, "1939": 5.5 }
+    "Luovutettu Karjala":  { "1800": 0,   "1811": 0,   "1812": 125, "1900": 300, "1939": 410, "1960": 465, "1990": 480, "2024": 470 },
+    "Petsamo":             { "1800": 0,   "1919": 0,   "1920": 1.5, "1939": 5.5, "1960": 8.5, "2024": 10.5 }
   }
 }

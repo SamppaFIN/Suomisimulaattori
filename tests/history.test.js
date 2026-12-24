@@ -11,10 +11,10 @@ while (engine.year < 2025) {
     engine.tick();
 }
 const at = (y) => engine.history.get(y);
-const cededPopulation = (year) => {
+const cededPopulation = (year, area = 'karjala') => {
     const s = snapshots[year];
     let n = 0;
-    for (const p of s.agents.place) if (engine.settlement.places[p].ceded) n++;
+    for (const p of s.agents.place) if (engine.settlement.territoryOf(engine.settlement.places[p]) === area) n++;
     return n * PER_DOT;
 };
 
@@ -57,6 +57,9 @@ test('Karjala: asuttu 1939, tyhjä 1941, osin palattu 1943, tyhjä 1950', () => 
     assert.equal(cededPopulation(1941), 0);
     assert.ok(near(cededPopulation(1943), 280000, 0.12), `${cededPopulation(1943)}`);
     assert.equal(cededPopulation(1950), 0);
+    // Petsamo pysyi Suomessa talvisodan yli ja luovutettiin 1944
+    assert.ok(cededPopulation(1943, 'petsamo') > 3000);
+    assert.equal(cededPopulation(1950, 'petsamo'), 0);
 });
 
 test('ihmiset asuvat maalla eivätkä järvissä', () => {

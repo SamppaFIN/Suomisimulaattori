@@ -1,11 +1,11 @@
 /** Karttanäkymä: pohjakartta (2D), pisteet (WebGL2, varalla 2D) ja nimikerros (2D). */
-import { MODES } from './palette.js';
+import { MOVE_SECONDS } from '../core/engine.js';
+import { MODES, SOLDIER, SOLDIER_KIND } from './palette.js';
 
-const MOVE_SECONDS = 1.6;
 const WORLD = { x0: 40, y0: 25, x1: 700, y1: 1180 };
 
 const COLORS = {
-    sea: '#0b151e', abroad: '#121f2a', land: '#1b2a36', border: '#2f4557', coast: '#3a5468', lost: '#17242f', lostEdge: '#8b6a74',
+    sea: '#0b151e', abroad: '#121f2a', land: '#1b2a36', border: '#2f4557', coast: '#3a5468', lostEdge: '#8b6a74', front: '#ff9b8a',
 };
 
 const VERTEX = `#version 300 es
@@ -20,12 +20,13 @@ uniform vec2 size;
 uniform float now;
 uniform float duration;
 uniform float dotSize;
-uniform vec3 colors[4];
-uniform float layer;     // 0 = taustaluokka (lapset, eläkeläiset), 1 = muut
+uniform vec3 colors[5];
+uniform float layer;     // 0 = taustaluokka (lapset, eläkeläiset), 1 = muut, 2 = rintamalla olevat
 out vec3 color;
 out float alpha;
 void main() {
-    if ((kind < 2.5) != (layer > 0.5)) {
+    float own = kind < 2.5 ? 1.0 : (kind < 3.5 ? 0.0 : 2.0);
+    if (abs(own - layer) > 0.5) {
         gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
         gl_PointSize = 1.0;
         return;
@@ -69,6 +70,9 @@ export class MapView {
         this.mode = 'toimiala';
         this.year = 1800;
         this.pulses = [];
+        this.fallen = [];
+        /** Luovutettujen alueiden tila moottorilta: hold = kuuluu Suomeen, held = on joskus kuulunut. */
+        this.territory = { hold: {}, held: {} };
         this.marker = null;
         this.touched = false;
         this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -154,6 +158,18 @@ export class MapView {
         const { luokka } = MODES[this.mode];
         this.count = engine.count;
         for (let i = 0; i < engine.count; i++) this.kind[i] = luokka(engine, i);
+        this.soldiers = false;
+        if (this.mode !== 'ika') {
+            const wars = this.data.wars;
+            for (let i = 0; i < engine.count; i++) {
+                if (engine.away[i] && wars[engine.away[i] - 1].laji !== 'siirto') {
+                    this.kind[i] = SOLDIER_KIND;
+                    this.soldiers = true;
+                }
+            }
+        }
+        if (!this.reduced) for (const [x, y] of engine.fallenAt) this.fallen.push({ x, y, start: engine.now + Math.random() * 0.7 });
+        engine.fallenAt.length = 0;
         this.engine = engine;
         const { gl } = this;
         if (!gl) return;
@@ -169,7 +185,7 @@ export class MapView {
 
     drawDots(now) {
         const { gl, dots, view } = this;
-        const colors = MODES[this.mode].luokat.map((c) => c.vari);
+        const colors = [...MODES[this.mode].luokat.map((c) => c.vari), SOLDIER];
         if (gl) {
             const u = this.uniforms;
             gl.viewport(0, 0, dots.width, dots.height);
@@ -181,7 +197,7 @@ export class MapView {
             gl.uniform1f(u.dotSize, Math.max(1.4, this.dotSize() * this.ratio));
             gl.uniform3fv(u.colors, colors.flatMap(rgb));
             // Taustaluokka ensin, jotta työikäisten värit jäävät tiheissäkin kaupungeissa näkyviin
-            for (const layer of [0, 1]) {
+            for (const layer of [0, 1, 2]) {
                 gl.uniform1f(u.layer, layer);
                 gl.drawArrays(gl.POINTS, 0, this.count);
             }
@@ -192,7 +208,7 @@ export class MapView {
         ctx.clearRect(0, 0, this.width, this.height);
         if (!engine) return;
         const s = this.dotSize();
-        for (const c of [3, 0, 1, 2]) {
+        for (const c of [3, 0, 1, 2, SOLDIER_KIND]) {
             ctx.fillStyle = colors[c];
             for (let i = 0; i < this.count; i++) {
                 if (this.kind[i] === c) ctx.fillRect(engine.x[i] * view.k + view.x, engine.y[i] * view.k + view.y, s, s);
@@ -204,7 +220,8 @@ export class MapView {
 
     drawBase() {
         const c = this.base.getContext('2d');
-        const { view, paths, ratio, year } = this;
+        const { view, paths, ratio } = this;
+        const { hold, held } = this.territory;
         c.setTransform(ratio, 0, 0, ratio, 0, 0);
         c.fillStyle = COLORS.sea;
         c.fillRect(0, 0, this.width, this.height);
@@ -214,16 +231,14 @@ export class MapView {
         c.fillStyle = COLORS.abroad;
         c.fill(paths.abroad);
         for (const lost of paths.lost) {
-            const from = lost.nimi === 'Petsamo' ? 1920 : 1812;
-            const to = lost.nimi === 'Petsamo' ? 1944.7 : 1940.2;
-            const ours = (year >= from && year < to) || (lost.nimi !== 'Petsamo' && year >= 1941.9 && year < 1944.7);
-            if (ours) {
+            const area = lost.nimi === 'Petsamo' ? 'petsamo' : 'karjala';
+            if (hold[area]) {
                 c.fillStyle = COLORS.land;
                 c.fill(lost.path);
                 c.strokeStyle = COLORS.coast;
                 line(1);
                 c.stroke(lost.path);
-            } else if (year >= to) {
+            } else if (held[area]) {
                 c.strokeStyle = COLORS.lostEdge;
                 c.globalAlpha = 0.55;
                 line(1);
@@ -244,12 +259,49 @@ export class MapView {
         c.fill(paths.islands);
     }
 
-    drawLabels(now, places) {
+    /** @param fronts rintamalinjat [[[x, y], ...], ...] karttakoordinaatteina */
+    drawLabels(now, places, fronts = []) {
         const c = this.labels.getContext('2d');
         const { view, ratio } = this;
         c.setTransform(ratio, 0, 0, ratio, 0, 0);
         c.clearRect(0, 0, this.width, this.height);
         const at = (x, y) => [x * view.k + view.x, y * view.k + view.y];
+
+        if (this.fallen.length) {
+            this.fallen = this.fallen.filter((f) => now - f.start < 1.5);
+            c.fillStyle = COLORS.front;
+            for (const f of this.fallen) {
+                const t = (now - f.start) / 1.5;
+                if (t < 0) continue;
+                const [x, y] = at(f.x, f.y);
+                c.globalAlpha = 1 - t;
+                c.beginPath();
+                c.arc(x, y, 1.5 + 2.5 * t, 0, Math.PI * 2);
+                c.fill();
+            }
+            c.globalAlpha = 1;
+        }
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+        for (const line of fronts) {
+            c.beginPath();
+            line.forEach(([x, y], i) => {
+                const [sx, sy] = at(x, y);
+                if (!i) { c.moveTo(sx, sy); return; }
+                // Pehmeä linja: kaaret pisteiden välien keskikohtien kautta
+                const [bx, by] = at((line[i - 1][0] + x) / 2, (line[i - 1][1] + y) / 2);
+                const [ax, ay] = at(line[i - 1][0], line[i - 1][1]);
+                if (i === 1) c.lineTo(bx, by);
+                else c.quadraticCurveTo(ax, ay, bx, by);
+                if (i === line.length - 1) c.lineTo(sx, sy);
+            });
+            c.strokeStyle = 'rgba(11, 21, 30, 0.75)';
+            c.lineWidth = 6;
+            c.stroke();
+            c.strokeStyle = COLORS.front;
+            c.lineWidth = 2.5;
+            c.stroke();
+        }
 
         this.pulses = this.pulses.filter((p) => now - p.start < 3.2);
         for (const p of this.pulses) {

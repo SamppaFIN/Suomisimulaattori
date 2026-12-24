@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0b151e">
-    <meta name="description" content="Suomi vuodesta 1800 vuoteen 2100. Yksi piste on sata ihmistä. Katso historian kulkevan kartalla ja päätä itse, mitä vuoden 2025 jälkeen tapahtuu.">
-    <title>Suomisimulaattori 3.0</title>
+    <meta name="description" content="Suomi vuodesta 1800 vuoteen 2100. Yksi piste on sata ihmistä. Katso historian kulkevan kartalla, pelaa se toisin ja päätä itse, mitä vuoden 2025 jälkeen tapahtuu.">
+    <title>Suomisimulaattori 3.1</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 11'%3E%3Cpath fill='%23fff' d='M0 0h18v11H0z'/%3E%3Cpath fill='%23002f6c' d='M5 0h3v11H5zM0 4h18v3H0z'/%3E%3C/svg%3E">
     <link rel="preload" href="fonts/finlandica-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="src/styles.css">
@@ -24,9 +24,10 @@
     </main>
 
     <header class="aika">
-        <p class="merkki"><svg viewBox="0 0 18 11" aria-hidden="true"><path fill="#fff" d="M0 0h18v11H0z"/><path fill="#002f6c" d="M5 0h3v11H5zM0 4h18v3H0z"/></svg>Suomisimulaattori</p>
+        <p class="merkki"><svg viewBox="0 0 18 11" aria-hidden="true"><path fill="#fff" d="M0 0h18v11H0z"/><path fill="#002f6c" d="M5 0h3v11H5zM0 4h18v3H0z"/></svg>Suomisimulaattori <span class="haara" id="haara" hidden>Toisin</span></p>
         <p class="vuosi" id="vuosi">1800</p>
         <p class="aikakausi" id="aikakausi"></p>
+        <div class="sota" id="sota" hidden><h2 id="sota-nimi"></h2><ul id="sota-luvut"></ul></div>
     </header>
 
     <div class="sivu">
@@ -51,6 +52,7 @@
                 <button role="tab" id="t-paatokset" aria-controls="p-paatokset" aria-selected="false">Päätökset</button>
             </div>
 
+            <p class="rinnalla" id="rinnalla" hidden>Katkoviiva näyttää, miten oikeasti kävi.</p>
             <section role="tabpanel" id="p-vaesto" aria-labelledby="t-vaesto">
                 <h3>Ikäluokat <span id="pyramidi-vuosi"></span></h3>
                 <canvas class="kaavio pyramidi" id="k-pyramidi" role="img" aria-label="Väestöpyramidi"></canvas>
@@ -77,7 +79,24 @@
                 <div id="ennen-2025">
                     <h3>Päätökset avautuvat vuonna 2025</h3>
                     <p>Vuoteen 2024 asti Suomi kulkee tilastojen mukaan. Sen jälkeen sinä johdat hallitusta: säädät verot, eläkeiän ja palvelut ja yrität pysyä vallassa vuoteen 2100.</p>
-                    <button type="button" class="ensisijainen" id="hyppaa-2025">Siirry vuoteen 2025</button>
+                    <button type="button" id="hyppaa-2025">Siirry vuoteen 2025</button>
+                    <h3>Entä jos historia olisi mennyt toisin?</h3>
+                    <p>Haaraudu nykyisestä vuodesta omaan historiaasi. Käännekohdissa valitset itse, ja todellinen historia kulkee rinnalla vertailukohtana.</p>
+                    <button type="button" class="ensisijainen" id="pelaa-toisin">Pelaa toisin vuodesta 1800</button>
+                </div>
+                <div id="toisin" hidden>
+                    <h3 id="toisin-otsikko"></h3>
+                    <table class="vertailu" id="vertailu"></table>
+                    <div id="toisin-ohjaus">
+                        <button type="button" id="seuraava"></button>
+                        <h3>Valtion painopiste</h3>
+                        <div class="valinta painopiste" role="radiogroup" aria-label="Valtion painopiste" id="painopiste"></div>
+                        <p class="pieni"><span id="painopiste-selite"></span> <span id="painopiste-lukko">Voit muuttaa painopistettä pisimmälle pelatussa vuodessa.</span></p>
+                        <dl class="mittarit">
+                            <div><dt>Puolustuskyky</dt><dd id="m-varustus"></dd><div class="mittari"><i id="m-varustus-palkki"></i></div></div>
+                            <div><dt>Eripura</dt><dd id="m-jako"></dd><div class="mittari eripura"><i id="m-jako-palkki"></i></div></div>
+                        </dl>
+                    </div>
                 </div>
                 <div id="hallitus" hidden>
                     <div class="kannatus">
@@ -93,6 +112,11 @@
                     <div id="saatimet"></div>
                     <h3>Mihin rahat menevät, mrd €</h3>
                     <ul class="menot" id="menot"></ul>
+                </div>
+                <div id="toisin-valinnat" hidden>
+                    <h3 id="valinnat-otsikko">Käännekohtasi</h3>
+                    <ol class="valinnat" id="valinnat"></ol>
+                    <button type="button" id="palaa">Palaa todelliseen historiaan</button>
                 </div>
             </section>
             <button type="button" class="linkki" id="avaa-taulukko">Näytä luvut taulukkona</button>
@@ -115,6 +139,7 @@
     </article>
 
     <article class="kortti paatos" id="paatos" role="dialog" aria-modal="false" aria-labelledby="d-otsikko" hidden>
+        <p class="laji" id="d-laji" hidden></p>
         <h2 id="d-otsikko"></h2>
         <p id="d-teksti"></p>
         <div class="vaihtoehdot" id="d-vaihtoehdot"></div>
@@ -141,10 +166,18 @@
 
 <dialog id="alku" class="alku">
     <h1>Suomi 1800–2100</h1>
-    <p>Yksi piste on sata ihmistä. He syntyvät, muuttavat, tekevät työtä ja kuolevat tilastojen tahdissa vuoteen 2024 asti. Siitä eteenpäin päätät sinä.</p>
+    <p>Yksi piste on sata ihmistä. He syntyvät, muuttavat, tekevät työtä ja kuolevat tilastojen tahdissa vuoteen 2024 asti. Siitä eteenpäin päätät sinä, ja halutessasi jo aiemmin.</p>
     <div class="alku-napit">
         <button type="button" class="ensisijainen" data-alku="1800"><b>Aloita vuodesta 1800</b><span>Katso, miten 830 000 ihmisen maatalousmaasta tulee nyky-Suomi.</span></button>
         <button type="button" data-alku="2025"><b>Johda Suomea vuodesta 2025</b><span>Pysy vallassa ja pidä talous pystyssä vuoteen 2100.</span></button>
+    </div>
+    <h2 id="alku-toisin">Pelaa historia toisin</h2>
+    <p class="alku-selite">Valitse käännekohdissa itse. Todellinen historia kulkee rinnalla vertailukohtana.</p>
+    <div class="alku-napit vuodet" role="group" aria-labelledby="alku-toisin">
+        <button type="button" data-toisin="1808"><b>1808</b><span>Viapori piiritetty</span></button>
+        <button type="button" data-toisin="1867"><b>1867</b><span>Nälkä tulossa</span></button>
+        <button type="button" data-toisin="1914"><b>1914</b><span>Maailmansota</span></button>
+        <button type="button" data-toisin="1939"><b>1939</b><span>Talvisota lähellä</span></button>
     </div>
     <p class="lataus" id="lataus" role="status">Ladataan karttaa…</p>
     <progress id="edistyminen" max="225" value="0"></progress>
@@ -162,10 +195,22 @@
     </div>
 </dialog>
 
+<dialog id="yhteenveto" class="loppu">
+    <h1>Sinun Suomesi 2025</h1>
+    <p id="yhteenveto-teksti"></p>
+    <table class="vertailu" id="yhteenveto-vertailu"></table>
+    <h2 id="yhteenveto-lista-otsikko">Näin teit toisin</h2>
+    <ol id="yhteenveto-lista"></ol>
+    <div class="alku-napit rivi">
+        <button type="button" class="ensisijainen" id="yhteenveto-jatka">Jatka vuoteen 2100</button>
+        <button type="button" id="yhteenveto-palaa">Palaa todelliseen historiaan</button>
+    </div>
+</dialog>
+
 <dialog id="taulukko" class="taulukko">
     <form method="dialog"><h2>Suomi lukuina</h2><button class="sulje" aria-label="Sulje">×</button></form>
     <div class="taulukko-vieritys"><table><thead></thead><tbody></tbody></table></div>
-    <p class="pieni lahteet">Luvut ovat simulaation tuloksia. Vuoteen 2024 asti ne seuraavat tilastoja ja arvioita, sen jälkeen päätöksiäsi. Kartta: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Paikat: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    <p class="pieni lahteet">Luvut ovat simulaation tuloksia. Vuoteen 2024 asti ne seuraavat tilastoja ja arvioita, sen jälkeen päätöksiäsi. Sotien rintamalinjat ja joukkojen vahvuudet ovat suuntaa-antavia, ja Pelaa toisin -moodin seuraukset ovat keksittyjä. Kartta: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Paikat: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 </dialog>
 
 <div id="vihje" class="vihje" role="tooltip" hidden></div>

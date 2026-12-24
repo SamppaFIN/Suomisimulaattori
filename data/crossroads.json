@@ -1,0 +1,294 @@
+{
+  "kuvaus": "Pelaa toisin -moodin käännekohdat. historia = näin kävi oikeasti; valinnalla ei silloin ole vaikutuksia, ainoastaan tilalippuja. Vaikutukset: kasvu %-yks/v, taso % kerralla (BKT), kuolevuus %, syntyvyys %, lahto % (maastamuutto), muutto hlö/v, tyottomyys %-yks, velka %-yks BKT:stä kerralla; [arvo, vuosia]. varustus = puolustuskyky ja jako = eripura asteikolla 0–100. tasoita = poistaa osan historian piikistä kahden vuoden välillä. paino = paikan vetovoima. sodat ja lopeta viittaavat tiedostoon wars.json. onni = onnistumisen todennäköisyys: pohja + kerroin × (varustus − 45) tai (jako − 60).",
+  "perustaso": {
+    "varustus": { "1800": 35, "1809": 15, "1880": 25, "1900": 20, "1906": 12, "1917": 12, "1918": 30, "1925": 32, "1934": 38, "1939": 45, "1941": 58, "1945": 50, "1950": 35, "2024": 60 },
+    "jako": { "1800": 25, "1867": 40, "1890": 48, "1905": 62, "1917": 72, "1918": 80, "1920": 70, "1930": 56, "1939": 32, "1945": 40, "1956": 42, "1990": 22, "2024": 28 }
+  },
+  "paketit": {
+    "neuvosto": { "tunnus": "neuvosto", "tila": { "valta": "neuvosto" }, "alueet": { "petsamo": 0 }, "kasvu": [-1.5, 99], "kuolevuus": [7, 99], "syntyvyys": [-6, 99], "muutto": [4500, 99], "lahto": [-60, 99] }
+  },
+  "kaanteet": [
+    { "id": "viapori", "aika": "1808-04", "ehto": ["valta=ruotsi"], "paikka": "Helsinki", "otsikko": "Viapori piiritetty",
+      "teksti": "Venäjän armeija seisoo Viaporin edessä. Pohjolan vahvimman linnoituksen komentaja Cronstedt on suostunut aselepoon ja harkitsee antautumista.",
+      "vaihtoehdot": [
+        { "nimi": "Antaudutaan", "historia": true, "seuraus": "Suomi siirtyy Venäjän keisarille.", "vaikutus": { "sodat": ["suomensota"], "tila": { "sota_havitty": true } }, "ajastus": [{ "aika": "1809-09", "vaikutus": { "tila": { "valta": "venaja" } } }] },
+        { "nimi": "Pidetään linnoitus", "seuraus": "Jos muurit kestävät, Suomi voi jäädä Ruotsille.", "onni": { "pohja": 0.72, "varustus": 0.01 },
+          "onnistuu": { "teksti": "Viapori kestää syksyyn. Ruotsin laivasto pääsee apuun, ja Venäjä vetäytyy rauhanneuvotteluissa. Suomi jää Ruotsin osaksi.", "vaikutus": { "lopeta": { "suomensota": "1808-04" }, "sodat": ["suomensota_lyhyt"], "tasoita": [{ "sarja": "kuolevuus", "alku": 1807, "loppu": 1811, "maara": 0.5 }], "paino": { "Turku": 1.6, "Helsinki": 0.5, "Tampere": 1.1 } } },
+          "epaonnistuu": { "teksti": "Linnoitus murtuu elokuussa. Sota ratkeaa samoin kuin historiassa, mutta tuho on suurempi.", "vaikutus": { "sodat": ["suomensota"], "kuolevuus": [5, 2], "taso": -1, "tila": { "sota_havitty": true } }, "ajastus": [{ "aika": "1809-09", "vaikutus": { "tila": { "valta": "venaja" } } }] } }
+      ] },
+    { "id": "vanha_suomi", "aika": "1812-01", "ehto": ["valta=venaja"], "paikka": "Viipuri", "otsikko": "Vanha Suomi",
+      "teksti": "Keisari tarjoaa suuriruhtinaskunnalle Viipurin lääniä, jonka Venäjä valtasi jo 1700-luvulla. Liitetäänkö se Suomeen?",
+      "vaihtoehdot": [
+        { "nimi": "Liitetään Viipurin lääni", "historia": true, "seuraus": "Noin 185 000 uutta asukasta, ja raja lähelle Pietaria.", "vaikutus": { "alueet": { "karjala": 1 }, "tila": { "vanha_suomi": true } } },
+        { "nimi": "Raja pidetään Kymijoella", "seuraus": "Pienempi Suomi, kauempana Pietarista.", "vaikutus": { "paino": { "Kotka": 1.3, "Lappeenranta": 1.2, "Kouvola": 1.1 } }, "teksti": "Viipuri jää Venäjän kuvernementiksi. Karjala ei kuulu Suomeen, eikä sitä voi menettääkään." }
+      ] },
+    { "id": "turku", "aika": "1827-10", "ehto": ["valta=venaja"], "paikka": "Turku", "otsikko": "Turku on tuhkana",
+      "teksti": "Palo vei kolme neljäsosaa kaupungista ja yliopiston kirjaston. Minne yliopisto rakennetaan uudelleen?",
+      "vaihtoehdot": [
+        { "nimi": "Helsinkiin", "historia": true, "seuraus": "Uusi pääkaupunki saa myös yliopiston.", "vaikutus": {} },
+        { "nimi": "Takaisin Turkuun", "seuraus": "Suomeen kasvaa kaksi suurta keskusta.", "vaikutus": { "velka": 1, "paino": { "Turku": 1.7, "Helsinki": 0.8, "Espoo": 0.8, "Vantaa": 0.8 } }, "teksti": "Yliopisto palaa Turkuun. Kaupunki pitää asemansa Helsingin rinnalla." }
+      ] },
+    { "id": "rautatie", "aika": "1857-03", "ehto": [], "otsikko": "Rautateiden aika",
+      "teksti": "Senaatti suunnittelee ensimmäistä rataa. Ulkomainen laina nopeuttaisi töitä, mutta maan talous on pieni.",
+      "vaihtoehdot": [
+        { "nimi": "Yksi rata kerrallaan", "historia": true, "seuraus": "Helsinki–Hämeenlinna valmistuu 1862.", "vaikutus": {} },
+        { "nimi": "Laina ja radat koko maahan", "seuraus": "Velkaa 6 % BKT:stä. Vilja ja puu liikkuvat vuosikymmeniä aiemmin.", "vaikutus": { "velka": 6, "kasvu": [0.18, 30], "tila": { "rautatiet": true }, "paino": { "Kuopio": 1.2, "Jyväskylä": 1.25, "Oulu": 1.12, "Tampere": 1.08 } }, "teksti": "Kymmenessä vuodessa kiskot ulottuvat Pohjanmaalle ja Savoon." }
+      ] },
+    { "id": "nalka", "aika": "1867-05", "ehto": [], "otsikko": "Kylmin kevät",
+      "teksti": "Toukokuun keskilämpö Helsingissä on vain 1,8 astetta, ja järvet ovat jäässä. Takana on jo huonoja satoja. Senaatti empii ulkomaista lainaa viljan ostoon.",
+      "vaihtoehdot": [
+        { "nimi": "Odotetaan syksyn satoa", "historia": true, "seuraus": "Valtiontalous pysyy tasapainossa, jos halla ei tule.", "vaikutus": { "tila": { "nalka": true } } },
+        { "nimi": "Otetaan laina ja ostetaan viljaa heti", "seuraus": "Velkaa 5 % BKT:stä. Viljalaivat ehtivät ennen jäitä.", "vaikutus": { "velka": 5, "tasoita": [{ "sarja": "kuolevuus", "alku": 1865, "loppu": 1870, "maara": 0.62 }, { "sarja": "syntyvyys", "alku": 1865, "loppu": 1870, "maara": 0.6 }, { "sarja": "bkt", "alku": 1865, "loppu": 1870, "maara": 0.5 }], "jako": -4 }, "teksti": "Halla vie sadon syyskuussa, mutta makasiineissa on viljaa. Kulkutaudit tappavat silti, vaikka pahin nälkä jää tulematta." }
+      ] },
+    { "id": "torpparit", "aika": "1892-05", "ehto": [], "paikka": "Vaasa", "otsikko": "Amerikkaan vai omalle maalle",
+      "teksti": "Tilattomia on enemmän kuin koskaan, ja Pohjanmaalta lähtee laivalasteittain väkeä Amerikkaan. Pitäisikö valtion auttaa heitä ostamaan maata?",
+      "vaihtoehdot": [
+        { "nimi": "Annetaan lähteä", "historia": true, "seuraus": "Siirtolaisuus kasvaa vuosisadan vaihteessa.", "vaikutus": {} },
+        { "nimi": "Maauudistus", "seuraus": "Maastamuutto puolittuu ja eripura vähenee. Velkaa 3 %.", "vaikutus": { "velka": 3, "lahto": [-55, 23], "jako": -18, "kasvu": [0.04, 20], "tila": { "maareformi": true } }, "teksti": "Valtio lainaa torppareille rahat maahan. Kymmenettuhannet jäävät." }
+      ] },
+    { "id": "asevelvollisuus", "aika": "1901-07", "ehto": ["valta=venaja"], "otsikko": "Keisarin asevelvollisuuslaki",
+      "teksti": "Uusi laki määrää suomalaiset palvelemaan Venäjän armeijassa. Kansa kerää nimiä adressiin ja harkitsee kutsuntalakkoa.",
+      "vaihtoehdot": [
+        { "nimi": "Kutsuntalakko", "historia": true, "seuraus": "Laista luovutaan, ja Suomi maksaa sotilasmiljoonia.", "vaikutus": {} },
+        { "nimi": "Suostutaan omiin rykmentteihin", "seuraus": "Suomi saa koulutettuja sotilaita. Keisari voi myös käyttää heitä.", "vaikutus": { "varustus": 22, "jako": 4, "tila": { "rykmentit": true } }, "teksti": "Suomalaiset rykmentit marssivat keisarin lipun alla." }
+      ] },
+    { "id": "unioni", "aika": "1905-06", "ehto": ["valta=ruotsi"], "otsikko": "Norja lähti unionista",
+      "teksti": "Norja on irtautunut Ruotsista ilman sotaa. Suomenkielinen enemmistö vaatii samaa.",
+      "vaihtoehdot": [
+        { "nimi": "Kansanäänestys itsenäisyydestä", "seuraus": "Suomi itsenäistyy rauhassa jo ennen maailmansotaa.", "vaikutus": { "jako": -12, "kasvu": [0.05, 15], "alueet": { "petsamo": 0 }, "paino": { "Helsinki": 0.75, "Tampere": 1.15 } }, "teksti": "Kansanäänestys tuottaa selvän enemmistön. Turku on itsenäisen Suomen pääkaupunki.", "ajastus": [{ "aika": "1905-10", "vaikutus": { "tila": { "valta": "oma", "varhain": true } } }] },
+        { "nimi": "Itsehallinto Ruotsin sisällä", "seuraus": "Itsenäisyys lykkääntyy maailmansodan yli.", "vaikutus": { "kasvu": [0.08, 13] }, "teksti": "Turkuun perustetaan oma eduskunta. Ulkopolitiikasta päätetään yhä Tukholmassa.", "ajastus": [{ "aika": "1918-12", "vaikutus": { "tila": { "valta": "oma" } }, "uutinen": { "otsikko": "Itsenäisyys Ruotsista", "teksti": "Maailmansodan jälkeen Euroopan kartta piirretään uudelleen, ja Suomi irtautuu Ruotsista sovussa." } }] }
+      ] },
+    { "id": "aanioikeus", "aika": "1906-05", "ehto": [], "otsikko": "Kuka saa äänestää",
+      "teksti": "Suurlakon jälkeen säädyt päättävät äänioikeudesta. Ehdotus antaisi äänen jokaiselle 24 vuotta täyttäneelle, myös naisille.",
+      "vaihtoehdot": [
+        { "nimi": "Ääni jokaiselle", "historia": true, "seuraus": "Naiset äänestävät ja asettuvat ehdolle ensimmäisinä maailmassa.", "vaikutus": { "tila": { "aanioikeus": true } } },
+        { "nimi": "Ääni veronmaksajille", "seuraus": "Säädyt pitävät vallan. Eripura kasvaa.", "vaikutus": { "jako": 16 }, "teksti": "Työväki ja tilattomat jäävät eduskunnan ulkopuolelle." }
+      ] },
+    { "id": "maailmansota", "aika": "1914-08", "ehto": ["valta=venaja"], "otsikko": "Maailmansota syttyy",
+      "teksti": [
+        { "ehto": ["rykmentit"], "teksti": "Venäjä on sodassa Saksan kanssa. Suomalaiset rykmentit saavat käskyn itärintamalle." },
+        { "teksti": "Venäjä on sodassa Saksan kanssa. Suomalaisilla ei ole asevelvollisuutta, mutta rannikolle tulee kymmeniätuhansia venäläisiä sotilaita." }
+      ],
+      "vaihtoehdot": [
+        { "nimi": "Pysytään taka-alalla", "ehto": ["!rykmentit"], "historia": true, "seuraus": "Miehet vallitöihin, teollisuus sotatilauksiin.", "vaikutus": { "sodat": ["maailmansota1"], "tila": { "ww1": true } } },
+        { "nimi": "Lähetetään rykmentit itärintamalle", "seuraus": "Yli 14 000 kaatunutta. Vastineeksi luvataan laajempi itsehallinto.", "vaikutus": { "sodat": ["itarintama"], "varustus": 14, "jako": 8, "kasvu": [-0.3, 4], "tila": { "ww1": true, "itarintama": true } }, "teksti": "Junat lähtevät kohti Riikaa. Sankarihautoja kaivetaan joka pitäjään." },
+        { "nimi": "Noustaan kapinaan Saksan tuella", "seuraus": "Itsenäisyys jo ennen vallankumousta, tai katkera tappio.", "onni": { "pohja": 0.6, "varustus": 0.012 },
+          "onnistuu": { "teksti": "Kapina alkaa Pohjanmaalta syksyllä 1915. Jääkärit ja saksalaiset aseet kääntävät sodan, ja vuoden 1916 lopulla rintama on Karjalankannaksella.", "vaikutus": { "sodat": ["kapina"], "taso": -4, "jako": -16, "varustus": 18, "tila": { "ww1": true, "kapina": true } }, "ajastus": [{ "aika": "1916-12", "vaikutus": { "tila": { "valta": "oma", "varhain": true } }, "uutinen": { "otsikko": "Itsenäisyys aseilla", "teksti": "Suomi julistautuu itsenäiseksi joulukuussa 1916, vuotta ennen Venäjän vallankumousta." } }] },
+          "epaonnistuu": { "teksti": "Saksan apu jää vähäiseksi. Venäjä kukistaa kapinan keväällä 1916, ja maa on sotatilassa vallankumoukseen asti.", "vaikutus": { "sodat": ["kapina_haviaa"], "taso": -7, "kuolevuus": [5, 3], "jako": 6, "tila": { "ww1": true } } } }
+      ] },
+    { "id": "puolueeton1914", "aika": "1914-08", "ehto": ["valta!=venaja"], "otsikko": "Puolueettomana maailmansodassa",
+      "teksti": "Eurooppa on sodassa, mutta Suomi ei ole Venäjän osa. Molemmat puolet haluaisivat ostaa puuta, rautaa ja voita.",
+      "vaihtoehdot": [
+        { "nimi": "Myydään molemmille", "seuraus": "Vienti kasvaa, mutta ruoka kallistuu ja eripura lisääntyy.", "vaikutus": { "kasvu": [1.2, 4], "jako": 7, "tasoita": [{ "sarja": "bkt", "alku": 1913, "loppu": 1925, "maara": 0.7 }] }, "teksti": "Satamat ovat täynnä. Työväki jonottaa leipää, kun viljaa myydään ulkomaille." },
+        { "nimi": "Säännöstellään ruoka", "seuraus": "Kasvu on hitaampaa, mutta leipä riittää kaikille.", "vaikutus": { "jako": -10, "tasoita": [{ "sarja": "bkt", "alku": 1913, "loppu": 1925, "maara": 0.7 }, { "sarja": "syntyvyys", "alku": 1913, "loppu": 1922, "maara": 0.5 }] }, "teksti": "Leipäkortti on sama kartanossa ja mökissä." }
+      ] },
+    { "id": "kesa1917", "aika": "1917-07", "ehto": ["valta=venaja"], "otsikko": "Leipä loppuu",
+      "teksti": "Keisari on kukistunut, viljajunat Venäjältä eivät enää kulje ja työttömät vallityömiehet palaavat kotiin. Eduskunnassa on sosialistinen enemmistö.",
+      "vaihtoehdot": [
+        { "nimi": "Hajotetaan eduskunta", "historia": true, "seuraus": "Uudet vaalit. Molemmat puolet perustavat kaarteja.", "vaikutus": {} },
+        { "nimi": "Yhteishallitus ja uudistukset heti", "seuraus": "Maa torppareille ja kahdeksan tunnin työpäivä. Eripura vähenee selvästi.", "vaikutus": { "jako": -30, "kasvu": [-0.2, 3], "tila": { "torpat": true } }, "teksti": "Torpparilaki ja työaikalaki hyväksytään syksyllä. Kaartien perustaminen hiipuu." }
+      ] },
+    { "id": "itsenaisyys", "aika": "1917-12", "ehto": ["valta=venaja"], "otsikko": "Itsenäisyys?",
+      "teksti": "Bolševikit ovat kaapanneet vallan Pietarissa. Senaatti on kirjoittanut itsenäisyysjulistuksen.",
+      "vaihtoehdot": [
+        { "nimi": "Julistaudutaan itsenäisiksi", "historia": true, "seuraus": "Lenin tunnustaa itsenäisyyden vuoden viimeisenä päivänä.", "vaikutus": { "tila": { "valta": "oma", "itsenaisyys1917": true } } },
+        { "nimi": "Odotetaan Venäjän kansalliskokousta", "seuraus": "Neuvotteluratkaisu, jos joku on vielä vallassa neuvottelemassa.", "vaikutus": { "jako": 8, "varustus": -6, "kasvu": [-0.6, 3], "tila": { "valta": "oma" } }, "teksti": "Bolševikit hajottavat kansalliskokouksen yhden päivän jälkeen. Suomi itsenäistyy pakon edessä ja muita myöhemmin, ilman tunnustuksia." }
+      ] },
+    { "id": "kaartit", "aika": "1918-01", "ehto": ["valta=oma", "!varhain", "jako>=45", "ww1"], "paikka": "Tampere", "otsikko": "Kaartit vastakkain",
+      "teksti": "Kaksi armeijaa valmistautuu sotaan samassa maassa. Pohjanmaalla riisutaan venäläisiä varuskuntia, Helsingissä punakaarti ottaa hallituksen rakennukset.",
+      "vaihtoehdot": [
+        { "nimi": "Senaatti lähtee Vaasaan", "historia": true, "seuraus": "Sota, jonka valkoiset voittavat.", "vaikutus": { "sodat": ["sisallissota"], "tila": { "sisallissota": true } } },
+        { "nimi": "Punaiset voittavat", "seuraus": "Suomi seuraa Venäjän vallankumousta.", "vaikutus": { "sodat": ["sisallissota_punainen"], "paketti": "neuvosto", "varustus": 5, "jako": -20, "muutto": [-15000, 3], "tila": { "sisallissota": true, "punainen": true } }, "teksti": "Vaasa kukistuu toukokuussa. Kansanvaltuuskunta hallitsee Helsingistä, ja kymmenettuhannet pakenevat Ruotsiin." },
+        { "nimi": "Neuvotellaan viime hetkellä", "seuraus": "Aselepo, jos kumpikaan puoli ei ehdi ampua ensin.", "onni": { "pohja": 0.3, "jako": -0.012 },
+          "onnistuu": { "teksti": "Tammikuun viimeisenä yönä syntyy sopu: kaartit yhdistetään, torpparit saavat maansa ja vaalit pidetään toukokuussa.", "vaikutus": { "jako": -34, "tasoita": [{ "sarja": "bkt", "alku": 1916, "loppu": 1925, "maara": 0.5 }, { "sarja": "syntyvyys", "alku": 1917, "loppu": 1921, "maara": 0.5 }], "tila": { "sovinto": true } } },
+          "epaonnistuu": { "teksti": "Neuvottelut katkeavat ensimmäisiin laukauksiin. Sota alkaa samaan aikaan kuin historiassa.", "vaikutus": { "sodat": ["sisallissota"], "tila": { "sisallissota": true } } } }
+      ] },
+    { "id": "vangit", "aika": "1918-06", "ehto": ["sisallissota", "!punainen"], "otsikko": "80 000 vankia",
+      "teksti": "Sota on ohi, ja punavankeja on leireillä noin 80 000. Ruokaa ei ole, ja taudit leviävät.",
+      "vaihtoehdot": [
+        { "nimi": "Pidetään leireillä oikeuteen asti", "historia": true, "seuraus": "Yli 12 000 kuolee nälkään ja tauteihin kesän aikana.", "vaikutus": { "sodat": ["vankileirit"] } },
+        { "nimi": "Päästetään kotiin", "seuraus": "Vain vakavimmin syytetyt jäävät vangeiksi. Eripura vähenee.", "vaikutus": { "sodat": ["vankileirit_lyhyt"], "jako": -16, "kasvu": [0.1, 8] }, "teksti": "Heinätöihin ehtii 60 000 miestä. Haavat paranevat silti hitaasti." }
+      ] },
+    { "id": "kuningas", "aika": "1918-10", "ehto": ["valta=oma", "itsenaisyys1917", "sisallissota"], "otsikko": "Kuningas vai tasavalta",
+      "teksti": "Eduskunta on valinnut kuninkaaksi saksalaisen prinssin Friedrich Karlin. Saksa on häviämässä maailmansodan.",
+      "vaihtoehdot": [
+        { "nimi": "Luovutaan kuninkaasta", "historia": true, "seuraus": "Suomesta tulee tasavalta, ja länsi tunnustaa sen.", "vaikutus": {} },
+        { "nimi": "Kruunataan kuningas", "seuraus": "Länsi epäilee ja viljatoimitukset viivästyvät.", "vaikutus": { "kasvu": [-0.7, 3], "kuolevuus": [3, 1], "jako": 4, "tila": { "kuningas": true } }, "teksti": "Fredrik Kaarle I kruunataan Turussa. Britannia ja Yhdysvallat tunnustavat Suomen vasta 1921." }
+      ] },
+    { "id": "tartto", "aika": "1920-08", "ehto": ["valta=oma", "ww1"], "otsikko": "Raja itään",
+      "teksti": "Tartossa neuvotellaan rauhasta Neuvosto-Venäjän kanssa. Tarjolla on Petsamo ja Jäämeren ranta. Vapaaehtoiset ajaisivat Suomeen myös Itä-Karjalaa.",
+      "vaihtoehdot": [
+        { "nimi": "Rauha ja Petsamo", "historia": true, "seuraus": "Satama Jäämerellä. Repola ja Porajärvi jäävät Venäjälle.", "vaikutus": { "tila": { "tartto": true } }, "ajastus": [{ "aika": "1920-10", "vaikutus": { "alueet": { "petsamo": 1 } } }] },
+        { "nimi": "Vaaditaan Itä-Karjala", "seuraus": "Sota jatkuu itärajalla kevääseen 1922. Noin 4 000 kaatunutta.", "vaikutus": { "sodat": ["heimosota"], "velka": 4, "varustus": 5, "jako": 6, "kasvu": [-0.4, 3], "tila": { "kaunaa": true } }, "teksti": "Joukot etenevät Aunukseen, mutta joutuvat palaamaan. Raja jää entiselleen, ja Petsamo jää saamatta." }
+      ] },
+    { "id": "linnoitus", "aika": "1934-03", "ehto": ["valta=oma"], "otsikko": "Tykkejä vai lainanhoitoa",
+      "teksti": "Pula on hellittänyt. Puolustusneuvosto pyytää rahaa linnoituksiin ja panssarintorjuntaan, mutta valtiovarainministeri maksaisi lainoja.",
+      "vaihtoehdot": [
+        { "nimi": "Rakennetaan, kun rahaa jää", "historia": true, "seuraus": "Armeijalta puuttuu 1939 tykkejä ja ammuksia.", "vaikutus": {} },
+        { "nimi": "Varustaudutaan nyt", "seuraus": "Velkaa 7 % BKT:stä. Puolustuskyky kasvaa selvästi.", "vaikutus": { "velka": 7, "kasvu": [-0.15, 5], "varustus": 22 }, "teksti": "Betonia valetaan viiden kesän ajan, ja tykistö saa ammuksia kolmeksi kuukaudeksi." }
+      ] },
+    { "id": "pohjola", "aika": "1938-05", "ehto": ["valta=oma"], "otsikko": "Liitto Ruotsin kanssa",
+      "teksti": "Ahvenanmaan puolustuksesta on neuvoteltu Tukholmassa. Laajempi puolustusliitto sitoisi Ruotsin Suomen turvallisuuteen.",
+      "vaihtoehdot": [
+        { "nimi": "Jätetään Ahvenanmaan-suunnitelmaan", "historia": true, "seuraus": "Ruotsi vetäytyy, kun Neuvostoliitto vastustaa.", "vaikutus": {} },
+        { "nimi": "Tarjotaan täyttä liittoa", "seuraus": "Ruotsin hallitus epäröi. Kaikki riippuu parista äänestä.", "onni": { "pohja": 0.4, "varustus": 0.006 },
+          "onnistuu": { "teksti": "Tukholmassa syntyy niukka enemmistö. Ruotsi lupaa tulla apuun, jos Suomeen hyökätään.", "vaikutus": { "varustus": 14, "velka": 1, "tila": { "ruotsin_liitto": true } } },
+          "epaonnistuu": { "teksti": "Ruotsi kieltäytyy. Moskovassa neuvottelut on pantu merkille.", "vaikutus": { "tila": { "kaunaa": true } } } }
+      ] },
+    { "id": "vaatimukset", "aika": "1939-10", "ehto": ["valta=oma"], "otsikko": "Moskovan vaatimukset",
+      "teksti": [
+        { "ehto": ["vanha_suomi"], "teksti": "Toinen maailmansota on alkanut. Neuvostoliitto vaatii osaa Karjalankannaksesta, Suomenlahden saaria ja tukikohtaa Hangosta. Vastineeksi se tarjoaa Repolaa ja Porajärveä." },
+        { "teksti": "Toinen maailmansota on alkanut. Neuvostoliitto vaatii Suomenlahden saaria ja tukikohtaa Hangosta." }
+      ],
+      "vaihtoehdot": [
+        { "nimi": "Hylätään vaatimukset", "historia": true, "seuraus": "Neuvostoliitto hyökkää 30. marraskuuta.", "vaikutus": { "sodat": ["talvisota", { "id": "sotalapset", "loppu": "1940-09" }], "tila": { "talvisota": true } } },
+        { "nimi": "Suostutaan aluevaihtoon", "seuraus": "Joko rauha tai Baltian maiden tie. Puolustuskyky ratkaisee.", "onni": { "pohja": 0.38, "varustus": 0.012, "liput": { "ruotsin_liitto": 0.15, "kaunaa": -0.1 } },
+          "onnistuu": { "teksti": "Raja siirtyy Kannaksella muutaman peninkulman, ja Hankoon tulee tukikohta. Suomi varustautuu eikä joudu sotaan.", "vaikutus": { "varustus": 8, "taso": -1, "tasoita": [{ "sarja": "kuolevuus", "alku": 1938, "loppu": 1950, "maara": 0.85 }, { "sarja": "syntyvyys", "alku": 1938, "loppu": 1951, "maara": 0.8 }, { "sarja": "bkt", "alku": 1938, "loppu": 1953, "maara": 0.8 }, { "sarja": "velka", "alku": 1938, "loppu": 1950, "maara": 0.8 }], "tila": { "aluevaihto": true, "karjala_pysyy": true } } },
+          "epaonnistuu": { "teksti": "Kesällä 1940 tulee uhkavaatimus, kuten Virolle, Latvialle ja Liettualle. Puolustuslinjat on jo luovutettu.", "vaikutus": { "taso": -2 }, "ajastus": [{ "aika": "1940-06", "vaikutus": { "sodat": ["miehitys1940"], "taso": -10, "muutto": [-25000, 4], "paketti": "neuvosto" }, "uutinen": { "otsikko": "Miehitys", "teksti": "Puna-armeija etenee kolmessa kuukaudessa länsirannikolle. Suomesta tehdään neuvostotasavalta.", "vakava": true, "paikka": "Helsinki" } }] } }
+      ] },
+    { "id": "maaliskuu1940", "aika": "1940-03", "ehto": ["talvisota", "valta=oma"], "paikka": "Viipuri", "otsikko": "105. päivä",
+      "teksti": [
+        { "ehto": ["vanha_suomi"], "teksti": "Rintama on Viipurinlahdella, ja ammukset ovat lopussa. Moskova vaatii Karjalaa. Lontoo ja Pariisi lupaavat joukkoja, jos Suomi pyytää." },
+        { "teksti": "Rintama on murtumassa, ja ammukset ovat lopussa. Moskova vaatii rajaseutuja. Lontoo ja Pariisi lupaavat joukkoja, jos Suomi pyytää." }
+      ],
+      "vaihtoehdot": [
+        { "nimi": "Rauha Moskovan ehdoilla", "historia": true, "seuraus": [{ "ehto": ["vanha_suomi"], "teksti": "Karjala luovutetaan, ja yli 400 000 ihmistä menettää kotinsa." }, { "teksti": "Rajaseutuja luovutetaan, mutta sota loppuu." }], "vaikutus": { "alueet": { "karjala": 0 } } },
+        { "nimi": "Pyydetään liittoutuneiden apua", "seuraus": "Sota jatkuu kesään. Karjala voi säilyä tai kaikki murtua.", "onni": { "pohja": 0.28, "varustus": 0.012, "liput": { "ruotsin_liitto": 0.25 } },
+          "onnistuu": { "teksti": "Ruotsi avaa ratansa, ja apujoukot saapuvat huhtikuussa. Elokuussa raja vahvistetaan lähes entiselleen.", "vaikutus": { "sodat": ["talvisota_jatkuu", { "id": "sotalapset", "loppu": "1940-12" }], "taso": -3, "velka": 8, "tila": { "karjala_pysyy": true, "lansi": true } } },
+          "epaonnistuu": { "teksti": "Apu jää Norjaan, kun Saksa hyökkää sinne huhtikuussa. Rintama murtuu Kymijoelle, ja rauhan ehdot kovenevat.", "vaikutus": { "sodat": ["talvisota_murtuu", { "id": "sotalapset", "loppu": "1940-12" }], "taso": -8, "velka": 12, "alueet": { "karjala": 0 }, "varustus": -12 } } },
+        { "nimi": "Linja pitää: vain vanha raja kelpaa", "ehto": ["varustus>=62"], "seuraus": "Armeija on yhä taistelukykyinen. Moskova ei halua pitkää sotaa.", "onni": { "pohja": 0.62, "varustus": 0.008 },
+          "onnistuu": { "teksti": "Neuvostoliitto tyytyy muutamaan saareen. Karjala pysyy Suomessa.", "vaikutus": { "tila": { "karjala_pysyy": true } } },
+          "epaonnistuu": { "teksti": "Uusi suurhyökkäys alkaa huhtikuussa, ja linja murtuu. Karjala menetetään silti.", "vaikutus": { "sodat": ["talvisota_murtuu"], "taso": -5, "velka": 8, "alueet": { "karjala": 0 } } } }
+      ] },
+    { "id": "kesa1941", "aika": "1941-06", "ehto": ["valta=oma", "talvisota", "!karjala_pysyy"], "otsikko": "Saksa valmistautuu itään",
+      "teksti": "Saksalaisia joukkoja on jo Lapissa, ja vilja tulee Saksasta. Hyökkäys Neuvostoliittoon alkaa juhannuksena.",
+      "vaihtoehdot": [
+        { "nimi": "Hyökätään Saksan rinnalla", "historia": true, "seuraus": [{ "ehto": ["vanha_suomi"], "teksti": "Karjala vallataan takaisin ja rintama viedään Syvärille." }, { "teksti": "Rintama viedään Syvärille asti." }], "vaikutus": { "sodat": ["jatkosota", "sotalapset"], "tila": { "jatkosota": true, "sotakorvaukset": true } }, "ajastus": [{ "aika": "1941-12", "vaikutus": { "alueet": { "karjala": 0.67 } } }] },
+        { "nimi": "Vain vanhalle rajalle", "seuraus": "Rajalle, mutta ei Itä-Karjalaan. Noin 28 000 kaatunutta vähemmän.", "vaikutus": { "sodat": ["jatkosota_raja", "sotalapset"], "kasvu": [0.4, 3], "tila": { "jatkosota": true, "sotakorvaukset": true, "vanha_raja": true } }, "ajastus": [{ "aika": "1941-12", "vaikutus": { "alueet": { "karjala": 0.67 } } }], "teksti": "Joukot pysähtyvät vuoden 1939 rajalle. Berliini on tyytymätön, Lontoo helpottunut." },
+        { "nimi": "Pysytään sodan ulkopuolella", "seuraus": "Ei uutta sotaa, mutta ruoka loppuu ja molemmat puolet painostavat.", "onni": { "pohja": 0.5, "varustus": 0.006, "liput": { "lansi": 0.1 } },
+          "onnistuu": { "teksti": "Suomi internoi saksalaiset Lapissa ja julistautuu puolueettomaksi. Nälkätalvi on ankara, mutta rintamaa ei ole.", "vaikutus": { "kuolevuus": [5, 3], "taso": -2, "tasoita": [{ "sarja": "kuolevuus", "alku": 1938, "loppu": 1950, "maara": 0.8 }, { "sarja": "syntyvyys", "alku": 1938, "loppu": 1951, "maara": 0.7 }, { "sarja": "bkt", "alku": 1940, "loppu": 1953, "maara": 0.6 }, { "sarja": "velka", "alku": 1938, "loppu": 1950, "maara": 0.6 }], "tila": { "puolueeton": true } } },
+          "epaonnistuu": { "teksti": "Saksa ottaa Petsamon nikkelin väkisin. Lapissa taistellaan jouluun asti, ja pohjoinen jää miehitetyksi sodan loppuun.", "vaikutus": { "sodat": ["lapin_miehitys", { "id": "lapin_evakot", "alku": "1941-07", "loppu": "1945-06" }], "taso": -5, "kuolevuus": [4, 4], "tasoita": [{ "sarja": "bkt", "alku": 1940, "loppu": 1953, "maara": 0.3 }], "tila": { "puolueeton": true } } } }
+      ] },
+    { "id": "kauttakulku", "aika": "1941-06", "ehto": ["valta=oma", "karjala_pysyy"], "otsikko": "Saksa pyytää kauttakulkua",
+      "teksti": "Saksa hyökkää itään ja haluaa kuljettaa joukkoja Lapin läpi. Karjala on yhä Suomen, eikä menetettyä ole takaisin otettavaksi.",
+      "vaihtoehdot": [
+        { "nimi": "Kieltäydytään", "seuraus": "Puolueettomuus kestää, jos rajat ovat vahvat.", "onni": { "pohja": 0.62, "varustus": 0.007, "liput": { "ruotsin_liitto": 0.12 } },
+          "onnistuu": { "teksti": "Suomi pysyy sodan ulkopuolella kuten Ruotsi. Leipä on kortilla, mutta kodit ovat ehjiä.", "vaikutus": { "tasoita": [{ "sarja": "kuolevuus", "alku": 1938, "loppu": 1950, "maara": 0.85 }, { "sarja": "syntyvyys", "alku": 1938, "loppu": 1951, "maara": 0.8 }, { "sarja": "bkt", "alku": 1938, "loppu": 1953, "maara": 0.75 }, { "sarja": "velka", "alku": 1938, "loppu": 1950, "maara": 0.7 }], "tila": { "puolueeton": true } } },
+          "epaonnistuu": { "teksti": "Saksa tulee Norjasta Lappiin. Taistelut kestävät jouluun, ja pohjoinen on miehitetty sodan loppuun.", "vaikutus": { "sodat": ["lapin_miehitys", { "id": "lapin_evakot", "alku": "1941-07", "loppu": "1945-06" }], "taso": -4, "tila": { "puolueeton": true } } } },
+        { "nimi": "Lähdetään mukaan", "seuraus": "Sama sota kuin historiassa, ja nyt myös Karjala on panoksena.", "vaikutus": { "sodat": ["jatkosota", "sotalapset"], "tila": { "jatkosota": true, "sotakorvaukset": true, "karjala_pysyy": false, "karjala_oma": true } }, "teksti": "Suomalaiset ylittävät vanhan rajan heinäkuussa 1941." }
+      ] },
+    { "id": "kevat1944", "aika": "1944-03", "ehto": ["valta=oma", "jatkosota"], "otsikko": "Moskovan ehdot",
+      "teksti": "Helsinkiä on pommitettu kolmena yönä. Moskova tarjoaa rauhaa: vuoden 1940 raja, saksalaiset ulos huhtikuun loppuun mennessä ja 600 miljoonaa dollaria sotakorvauksia.",
+      "vaihtoehdot": [
+        { "nimi": "Hylätään kohtuuttomina", "historia": true, "seuraus": "Asemasota jatkuu. Suurhyökkäys on tulossa.", "vaikutus": {} },
+        { "nimi": "Hyväksytään ja irtaudutaan", "seuraus": "Kesän 1944 taistelut jäävät tulematta, jos Saksa ei ehdi ensin.", "onni": { "pohja": 0.58, "varustus": 0.006 },
+          "onnistuu": { "teksti": "Rauha tulee toukokuussa. Lapissa taistellaan entistä aseveljeä vastaan, ja korvaukset ovat kaksinkertaiset.", "vaikutus": { "lopeta": { "jatkosota": "1944-05", "jatkosota_raja": "1944-05" }, "sodat": ["lapinsota_varhainen", { "id": "lapin_evakot", "alku": "1944-05" }], "velka": 12, "kasvu": [-0.35, 10], "tila": { "erillisrauha": true } }, "ajastus": [{ "aika": "1944-05", "vaikutus": { "alueet": { "karjala": 0, "petsamo": 0 } }, "uutinen": { "otsikko": "Rauha keväällä 1944", "teksti": "Karjalaiset lähtevät toisen kerran evakkoon, mutta kesän suurhyökkäystä ei tule.", "vakava": true, "paikka": "Viipuri" } }] },
+          "epaonnistuu": { "teksti": "Saksa miehittää Helsingin tien kuten Unkarin. Maa vapautetaan talveen mennessä, mutta hinta on kova.", "vaikutus": { "lopeta": { "jatkosota": "1944-05", "jatkosota_raja": "1944-05" }, "sodat": ["saksalaismiehitys", { "id": "lapin_evakot", "alku": "1944-05" }], "velka": 14, "taso": -8, "kasvu": [-0.3, 8], "tila": { "erillisrauha": true } }, "ajastus": [{ "aika": "1944-05", "vaikutus": { "alueet": { "karjala": 0, "petsamo": 0 } } }] } }
+      ] },
+    { "id": "kesa1944", "aika": "1944-06", "ehto": ["valta=oma", "jatkosota", "!erillisrauha"], "paikka": "Viipuri", "otsikko": "Suurhyökkäys",
+      "teksti": "Rintama murtui Valkeasaaressa kymmenentenä kesäkuuta, ja Viipuri menetetään päivissä. Ribbentrop on Helsingissä ja vaatii lupausta: ei erillisrauhaa.",
+      "vaihtoehdot": [
+        { "nimi": "Ryti allekirjoittaa", "historia": true, "seuraus": "Saksan aseapu tulee, ja hyökkäys pysähtyy Tali-Ihantalaan.", "vaikutus": {}, "ajastus": [{ "aika": "1944-09", "vaikutus": { "alueet": { "karjala": 0, "petsamo": 0 } } }] },
+        { "nimi": "Taistellaan omin voimin", "seuraus": "Kädet jäävät puhtaiksi. Panssarintorjunta on vähissä.", "onni": { "pohja": 0.36, "varustus": 0.012 },
+          "onnistuu": { "teksti": "Vuoksi ja Ihantala pitävät. Syyskuun rauha on sama, mutta lännessä muistetaan, ettei sopimusta syntynyt.", "vaikutus": { "kasvu": [0.12, 10], "tila": { "lansi": true } }, "ajastus": [{ "aika": "1944-09", "vaikutus": { "alueet": { "karjala": 0, "petsamo": 0 } } }] },
+          "epaonnistuu": { "teksti": "Rintama hajoaa heinäkuussa. Puna-armeija on Helsingissä elokuussa ja länsirannikolla lokakuussa.", "vaikutus": { "lopeta": { "jatkosota": "1944-07", "jatkosota_raja": "1944-07", "sotalapset": "1944-12" }, "alueet": { "karjala": 0 }, "sodat": ["miehitys1944"], "taso": -14, "muutto": [-40000, 3], "paketti": "neuvosto", "tila": { "kansantasavalta": true } } } },
+        { "nimi": "Antaudutaan", "seuraus": "Taistelut loppuvat heti. Moskova päättää, mitä seuraa.", "vaikutus": { "lopeta": { "jatkosota": "1944-07", "jatkosota_raja": "1944-07", "sotalapset": "1944-12" }, "alueet": { "karjala": 0 }, "taso": -4, "muutto": [-20000, 3], "paketti": "neuvosto", "tila": { "kansantasavalta": true } }, "teksti": "Neuvostojoukot saapuvat Helsinkiin ilman taistelua. Kolmen vuoden päästä Suomi on kansantasavalta kuten Unkari ja Tšekkoslovakia." }
+      ] },
+    { "id": "lappi1944", "aika": "1944-09", "ehto": ["valta=oma", "jatkosota", "!erillisrauha"], "paikka": "Rovaniemi", "otsikko": "Aseveli ulos Lapista",
+      "teksti": "Aselepo vaatii, että 200 000 saksalaista lähtee kahdessa viikossa. Kenraalit ovat sopineet hiljaa, ettei kumpikaan kiirehdi.",
+      "vaihtoehdot": [
+        { "nimi": "Hyökätään Tornioon", "historia": true, "seuraus": "Saksalaiset perääntyvät ja polttavat Lapin mennessään.", "vaikutus": { "sodat": ["lapinsota", "lapin_evakot"], "tila": { "lappi_palaa": true } } },
+        { "nimi": "Annetaan vetäytyä rauhassa", "seuraus": "Lappi voi säästyä, jos valvontakomissio katsoo muualle.", "onni": { "pohja": 0.45 },
+          "onnistuu": { "teksti": "Viimeiset saksalaiset ylittävät Norjan rajan marraskuussa. Rovaniemi seisoo ehjänä.", "vaikutus": { "sodat": [{ "id": "lapin_evakot", "loppu": "1944-12" }], "taso": 0.8, "paino": { "Rovaniemi": 1.15 } } },
+          "epaonnistuu": { "teksti": "Valvontakomissio uhkaa miehityksellä. Sota Lapissa käydään sittenkin, myöhässä ja kalliimmalla.", "vaikutus": { "sodat": ["lapinsota", "lapin_evakot"], "velka": 5, "kasvu": [-0.2, 5], "tila": { "lappi_palaa": true } } } }
+      ] },
+    { "id": "marshall", "aika": "1947-07", "ehto": ["valta=oma"], "otsikko": "Marshall-apu",
+      "teksti": "Yhdysvallat kutsuu Suomen Pariisiin sopimaan jälleenrakennuksen rahoituksesta. Moskova paheksuu.",
+      "vaihtoehdot": [
+        { "nimi": "Kieltäydytään", "historia": true, "seuraus": "Välit itään säilyvät, lainat haetaan muualta.", "vaikutus": {} },
+        { "nimi": "Mennään Pariisiin", "seuraus": "Nopeampi nousu, jos Moskova ei vastaa.", "onni": { "pohja": 0.55, "varustus": 0.006, "liput": { "lansi": 0.15, "puolueeton": 0.15 } },
+          "onnistuu": { "teksti": "Dollareilla ostetaan koneita, ja Suomi kasvaa kiinni länteen vuosia aiemmin.", "vaikutus": { "kasvu": [0.5, 12], "tila": { "lansi": true } } },
+          "epaonnistuu": { "teksti": "Neuvostoliitto katkaisee kaupan ja viljan tuonnin. Hallitus vaihtuu, ja kutsu perutaan.", "vaikutus": { "kasvu": [-0.7, 5], "jako": 8 } } }
+      ] },
+    { "id": "sapset", "aika": "1956-11", "ehto": ["valta=neuvosto"], "otsikko": "Budapestin syksy",
+      "teksti": "Unkarissa on noustu kapinaan, ja Helsingissä opiskelijat kokoontuvat Senaatintorille.",
+      "vaihtoehdot": [
+        { "nimi": "Vaaditaan uudistuksia hiljaa", "seuraus": "Pieniä myönnytyksiä: suomenkieliset koulut ja oma kulttuuri.", "vaikutus": { "kasvu": [0.35, 34], "jako": -5 }, "teksti": "Torilta hajaannutaan. Seuraavina vuosina sensuuri löystyy, ja pikkutilat palautetaan viljelijöille." },
+        { "nimi": "Noustaan kapinaan", "seuraus": "Mahdollisuus on pieni.", "onni": { "pohja": 0.07, "varustus": 0.004 },
+          "onnistuu": { "teksti": "Moskovalla on kädet täynnä Unkarissa. Suomi saa puolueettomuuden Itävallan mallin mukaan.", "vaikutus": { "sodat": ["kansannousu"], "poista": ["neuvosto"], "kasvu": [1.6, 25], "tila": { "valta": "oma", "vapautunut": true } } },
+          "epaonnistuu": { "teksti": "Panssarit vyöryvät Helsinkiin marraskuun lopussa. 3 000 kuolee, ja kymmenettuhannet pakenevat Ruotsiin.", "vaikutus": { "sodat": ["kansannousu"], "taso": -3, "muutto": [-30000, 2], "jako": 10 } } }
+      ] },
+    { "id": "maaltamuutto", "aika": "1965-09", "ehto": ["valta=oma"], "otsikko": "Volvo kutsuu",
+      "teksti": "Pientilat eivät enää elätä, kaupungeissa ei ole asuntoja ja Göteborgissa maksetaan parempaa palkkaa.",
+      "vaihtoehdot": [
+        { "nimi": "Markkinat hoitavat", "historia": true, "seuraus": "Satojatuhansia muuttaa Ruotsiin.", "vaikutus": {} },
+        { "nimi": "Asuntoja ja tehtaita koko maahan", "seuraus": "Maastamuutto vähenee kahdella kolmasosalla. Velkaa 5 %.", "vaikutus": { "velka": 5, "lahto": [-65, 12], "kasvu": [0.05, 15], "paino": { "Oulu": 1.12, "Kuopio": 1.12, "Joensuu": 1.2, "Kajaani": 1.3, "Rovaniemi": 1.2, "Vaasa": 1.1, "Helsinki": 0.95 }, "tila": { "aluepolitiikka": true } }, "teksti": "Lähiöitä nousee Joensuuhun ja Kajaaniin asti. Ruotsin-laivat kulkevat puolityhjinä." }
+      ] },
+    { "id": "kasino", "aika": "1986-08", "ehto": ["valta=oma"], "otsikko": "Rahahanat auki",
+      "teksti": "Pankit saavat luvan lainata vapaasti, ja ulkomaista rahaa virtaa maahan. Suomen Pankki lupaa pitää markan vahvana.",
+      "vaihtoehdot": [
+        { "nimi": "Vahva markka ja vapaat lainat", "historia": true, "seuraus": "Huima nousu, ja sen jälkeen 1990-luvun lama.", "vaikutus": { "tila": { "lama": true } } },
+        { "nimi": "Jarrutetaan ja annetaan markan kellua", "seuraus": "Hitaampi 1980-luku, pehmeämpi 1990-luku.", "vaikutus": { "kasvu": [-0.5, 4], "tasoita": [{ "sarja": "bkt", "alku": 1989, "loppu": 2001, "maara": 0.6 }, { "sarja": "tyottomyys", "alku": 1989, "loppu": 2003, "maara": 0.6 }, { "sarja": "velka", "alku": 1990, "loppu": 2004, "maara": 0.6 }] }, "teksti": "Kasinovuodet jäävät lyhyiksi. Kun Neuvostoliiton kauppa romahtaa, pankit pysyvät pystyssä." }
+      ] },
+    { "id": "vapaus", "aika": "1989-11", "ehto": ["valta=neuvosto"], "paikka": "Helsinki", "otsikko": "Laulava vallankumous",
+      "teksti": "Berliinin muuri on murtunut. Senaatintorilla laulaa kolmesataatuhatta ihmistä.",
+      "vaihtoehdot": [
+        { "nimi": "Itsenäisyys ja markkinatalous heti", "seuraus": "Kova romahdus, sen jälkeen nopea nousu.", "vaikutus": { "poista": ["neuvosto"], "taso": -14, "kasvu": [2.6, 24], "tyottomyys": [5, 6], "muutto": [-12000, 6], "tila": { "valta": "oma", "vapautunut": true, "lama": true } }, "teksti": "Suomi on vapaa. Tehtaat sulkeutuvat, ja kymmenettuhannet lähtevät Ruotsiin töihin, mutta pääoma tulee takaisin nopeasti." },
+        { "nimi": "Askel kerrallaan", "seuraus": "Pehmeämpi siirtymä, hitaampi kasvu.", "vaikutus": { "poista": ["neuvosto"], "taso": -5, "kasvu": [1.6, 28], "tyottomyys": [2, 5], "muutto": [-7000, 8], "tila": { "valta": "oma", "vapautunut": true, "lama": true } }, "teksti": "Itsenäisyys tulee 1991. Valtionyhtiöitä myydään vuosikymmenen ajan." }
+      ] },
+    { "id": "eu", "aika": "1994-10", "ehto": ["valta=oma"], "otsikko": "Kansanäänestys EU:sta",
+      "teksti": "Suomi äänestää Euroopan unionista. Ruotsi ja Norja äänestävät viikkojen päästä.",
+      "vaihtoehdot": [
+        { "nimi": "Jäseneksi", "historia": true, "seuraus": "57 prosenttia äänestää puolesta.", "vaikutus": { "tila": { "eu": true } } },
+        { "nimi": "Ulos, kuten Norja", "seuraus": "Oma maatalous- ja kauppapolitiikka, hieman hitaampi kasvu.", "vaikutus": { "kasvu": [-0.12, 30], "muutto": [-1500, 30] }, "teksti": "Suomi jää Euroopan talousalueen jäseneksi. Öljyä sillä ei ole." }
+      ] },
+    { "id": "euro", "aika": "1998-05", "ehto": ["eu"], "otsikko": "Euro vai markka",
+      "teksti": "Yksitoista maata on valmiina yhteiseen rahaan. Ruotsi ja Tanska jäävät ulos.",
+      "vaihtoehdot": [
+        { "nimi": "Euroon ensimmäisten joukossa", "historia": true, "seuraus": "Markka poistuu 2002.", "vaikutus": { "tila": { "euro": true } } },
+        { "nimi": "Pidetään markka", "seuraus": "Korkeampi korko, mutta kriisissä raha joustaa.", "vaikutus": { "kasvu": [-0.08, 10], "tasoita": [{ "sarja": "bkt", "alku": 2008, "loppu": 2019, "maara": 0.45 }] }, "teksti": "Markka kelluu. Vuonna 2009 se heikkenee, ja vienti toipuu nopeammin kuin euromaissa." }
+      ] },
+    { "id": "nokia", "aika": "2011-02", "ehto": ["valta=oma", "!vapautunut"], "paikka": "Espoo", "otsikko": "Palava lautta",
+      "teksti": "Nokia on häviämässä älypuhelinten kilpailun. Uusi toimitusjohtaja valitsee käyttöjärjestelmän.",
+      "vaihtoehdot": [
+        { "nimi": "Windows Phone", "historia": true, "seuraus": "Puhelinliiketoiminta myydään Microsoftille 2013.", "vaikutus": {} },
+        { "nimi": "Android", "seuraus": "Pienempi markkinaosuus kuin ennen, mutta tuhannet työpaikat säilyvät.", "vaikutus": { "kasvu": [0.22, 9], "tyottomyys": [-0.6, 9], "paino": { "Espoo": 1.05, "Oulu": 1.05, "Tampere": 1.03 } }, "teksti": "Nokia nousee takaisin kolmen suurimman puhelinvalmistajan joukkoon." }
+      ] },
+    { "id": "korona", "aika": "2020-03", "ehto": [], "otsikko": "Uusi virus",
+      "teksti": "Koronavirus leviää Euroopassa. Italian sairaalat ovat täynnä.",
+      "vaihtoehdot": [
+        { "nimi": "Poikkeusolot", "historia": true, "seuraus": "Koulut etäopetukseen ja Uudenmaan raja kiinni.", "vaikutus": {} },
+        { "nimi": "Suosituksia kuten Ruotsissa", "seuraus": "Talous kärsii vähemmän, mutta useampi kuolee.", "vaikutus": { "kuolevuus": [4, 2], "kasvu": [0.5, 1] }, "teksti": "Ravintolat pysyvät auki. Kahdessa vuodessa kuolee noin 4 000 ihmistä enemmän." }
+      ] },
+    { "id": "nato", "aika": "2022-05", "ehto": ["valta=oma"], "otsikko": "Natoon?",
+      "teksti": "Venäjä on hyökännyt Ukrainaan. Kolme neljästä suomalaisesta kannattaa liittymistä puolustusliittoon.",
+      "vaihtoehdot": [
+        { "nimi": "Haetaan jäsenyyttä", "historia": true, "seuraus": "Jäsenyys huhtikuussa 2023.", "vaikutus": { "tila": { "nato": true } } },
+        { "nimi": "Pysytään ulkopuolella", "seuraus": "Oma puolustus maksaa enemmän.", "vaikutus": { "velka": 2, "varustus": 8 }, "teksti": "Suomi ja Ruotsi solmivat kahdenvälisen puolustussopimuksen." }
+      ] }
+  ],
+  "aikakaudet": [
+    { "vuosi": 1809, "ehto": ["valta=ruotsi", "!sota_havitty"], "nimi": "Osa Ruotsia" },
+    { "vuosi": 1918, "ehto": ["valta=neuvosto", "kansantasavalta"], "nimi": "Kansantasavalta" },
+    { "vuosi": 1918, "ehto": ["valta=neuvosto"], "nimi": "Neuvosto-Suomi" },
+    { "vuosi": 1957, "loppu": 2009, "ehto": ["vapautunut"], "nimi": "Uusi itsenäisyys" },
+    { "vuosi": 1860, "loppu": 1870, "ehto": ["!nalka"], "nimi": "Oma raha ja radat" },
+    { "vuosi": 1905, "loppu": 1920, "ehto": ["varhain"], "nimi": "Varhainen itsenäisyys" },
+    { "vuosi": 1939, "loppu": 1945, "ehto": ["!talvisota", "!jatkosota"], "nimi": "Maailmansodan varjossa" },
+    { "vuosi": 1941, "loppu": 1945, "ehto": ["puolueeton"], "nimi": "Puolueettomana" },
+    { "vuosi": 1945, "loppu": 1960, "ehto": ["!jatkosota"], "nimi": "Rauhan vuodet" },
+    { "vuosi": 1990, "loppu": 2009, "ehto": ["!lama"], "nimi": "Vakaan kasvun aika" }
+  ],
+  "tapahtumat": [
+    { "aika": "1809-06", "ehto": ["valta=ruotsi", "!sota_havitty"], "otsikko": "Rauha Ruotsin ja Venäjän välille", "teksti": "Raja pysyy Kymijoella. Viipuri kuuluu Venäjälle, ja Turku on yhä itämaan pääkaupunki.", "paikka": "Turku" },
+    { "aika": "1918-02", "ehto": ["valta=oma", "!sisallissota", "!sovinto"], "otsikko": "Sota, jota ei tullut", "teksti": "Naapurimaissa taistellaan, mutta Suomessa kiista ratkaistaan eduskunnassa." },
+    { "aika": "1928-10", "ehto": ["valta=neuvosto"], "otsikko": "Kollektiivitilat", "teksti": "Pientilat liitetään kolhooseihin. Karja teurastetaan mieluummin kuin luovutetaan.", "vakava": true, "vaikutus": { "taso": -4, "kuolevuus": [4, 4] } },
+    { "aika": "1937-08", "ehto": ["valta=neuvosto"], "otsikko": "Suuri terrori", "teksti": "Moskova epäilee suomalaisia kommunisteja. Yli 12 000 ihmistä ammutaan vuoden aikana.", "vakava": true, "vaikutus": { "sodat": ["terrori"] } },
+    { "aika": "1941-07", "ehto": ["valta=neuvosto"], "otsikko": "Saksa hyökkää Lappiin", "teksti": "Suomalaiset taistelevat puna-armeijan riveissä. Rintama pysähtyy napapiirille kolmeksi vuodeksi.", "vakava": true, "paikka": "Rovaniemi", "vaikutus": { "sodat": ["saksa_hyokkaa", { "id": "lapin_evakot", "alku": "1941-07", "loppu": "1945-06" }], "taso": -8, "kuolevuus": [8, 3] } },
+    { "aika": "1945-05", "ehto": ["valta=oma", "!talvisota", "!jatkosota"], "otsikko": "Sota kiersi Suomen", "teksti": "Euroopassa on rauha. Suomi selvisi maailmansodasta ilman omaa rintamaa." },
+    { "aika": "1945-05", "ehto": ["valta=oma", "talvisota", "!jatkosota"], "otsikko": "Yksi sota riitti", "teksti": "Euroopassa on rauha. Suomi ei maksa sotakorvauksia." },
+    { "aika": "1952-07", "ehto": ["valta=oma", "!sotakorvaukset"], "otsikko": "Olympiakesä", "teksti": "Helsingin olympialaiset pidetään maassa, joka ei ole velkaa kenellekään.", "paikka": "Helsinki" },
+    { "aika": "1968-08", "ehto": ["valta=neuvosto"], "otsikko": "Rauta-aika", "teksti": "Kauppojen hyllyillä on tyhjää. Viron ja Suomen televisioantennit on käännetty kohti Tukholmaa." },
+    { "aika": "2004-05", "ehto": ["valta=oma", "vapautunut", "eu"], "otsikko": "Osa länttä", "teksti": "Suomi on Euroopan unionissa, ja palkat lähestyvät Ruotsin tasoa." }
+  ]
+}

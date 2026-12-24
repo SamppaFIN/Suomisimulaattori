@@ -2,6 +2,7 @@
 import { SECTOR, STATUS } from '../core/engine.js';
 import { fmt } from '../render/charts.js';
 import { birthYear, nameOf, placeOf, workOf } from './people.js';
+import { lowerFirst } from './text.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -58,8 +59,15 @@ export class PersonCard {
 
     event({ type, index, year, place }) {
         if (type === 'muutto') this.life.push([year, `muutti: ${placeOf(this.engine, place)}`]);
-        if (type === 'kuolema') {
-            this.life.push([year, 'kuoli']);
+        const war = this.engine.data.wars[this.engine.away[index] - 1];
+        if (type === 'rintamalle') this.life.push([year, `lähti rintamalle: ${lowerFirst(war.nimi)}`]);
+        if (type === 'vallityo') this.life.push([year, 'lähti vallitöihin']);
+        if (type === 'sotalapsi') this.life.push([year, 'lähti sotalapseksi Ruotsiin']);
+        if (type === 'evakko') this.life.push([year, 'lähti evakkoon Lapista']);
+        if (type === 'kotiin') this.life.push([year, `palasi: ${placeOf(this.engine, place)}`]);
+        if (type === 'kuolema' || type === 'kaatui') {
+            const cause = this.engine.data.wars[this.engine.lastWar]?.nimi;
+            this.life.push([year, type === 'kaatui' ? `kuoli: ${lowerFirst(cause || 'sota')}` : 'kuoli']);
             this.dead = true;
             this.deadText = `Eli ${year - this.born}-vuotiaaksi. Viimeinen kotipaikka: ${placeOf(this.engine, this.engine.place[index])}.`;
             this.engine.trackedId = 0;
@@ -90,8 +98,9 @@ export class PersonCard {
             this.sector = sector;
         }
         this.age = engine.age[i];
+        const war = engine.data.wars[engine.away[i] - 1];
         const income = engine.income(i);
-        this.text = `${this.age} v, ${workOf(engine, i)}. ${placeOf(engine, engine.place[i])}.${income > 0 ? ` Tulot noin ${fmt.int(Math.round(income / 10) * 10)} €/kk nykyrahassa.` : ''}`;
+        this.text = `${this.age} v, ${workOf(engine, i)}. ${war ? `Nyt ${war.selite.replace('sotalasta', 'sotalapsena').replace('evakkoa Lapista', 'evakossa')}, koti ${placeOf(engine, engine.place[i])}` : placeOf(engine, engine.place[i])}.${income > 0 ? ` Tulot noin ${fmt.int(Math.round(income / 10) * 10)} €/kk nykyrahassa.` : ''}`;
         this.render();
     }
 

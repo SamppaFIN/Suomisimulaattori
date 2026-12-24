@@ -83,14 +83,18 @@ export class TimeChart {
         const box = this.canvas.getBoundingClientRect();
         const year = Math.round(this.y0 + ((e.clientX - box.left - this.left) / this.plotW) * (this.y1 - this.y0));
         const record = this.history.get(year);
-        if (!record) { this.hover = null; hideTip(); this.draw(); return; }
+        const real = this.ghost && year >= this.ghost.from ? this.ghost.history.get(year) : null;
+        if (!record && !real) { this.hover = null; hideTip(); this.draw(); return; }
         this.hover = year;
         this.draw();
-        showTip(e.clientX, e.clientY, String(year), this.series.map((s) => ({ vari: s.vari, nimi: s.nimi, arvo: this.value(s.arvo(record)) })));
+        const rows = record ? this.series.map((s) => ({ vari: s.vari, nimi: s.nimi, arvo: this.value(s.arvo(record)) })) : [];
+        if (real) rows.push(...this.series.map((s) => ({ nimi: `${s.nimi} oikeasti`, arvo: this.value(s.arvo(real)) })));
+        showTip(e.clientX, e.clientY, String(year), rows);
     }
 
-    update(history, year, first, last) {
-        Object.assign(this, { history, year, y0: first, y1: last });
+    /** @param ghost todellinen historia vertailuksi: { history, from }, piirretään katkoviivalla */
+    update(history, year, first, last, ghost = null) {
+        Object.assign(this, { history, year, y0: first, y1: last, ghost });
         this.draw();
     }
 
@@ -103,10 +107,11 @@ export class TimeChart {
             if (r) records.push(r);
         }
         if (!records.length) return;
+        const shadow = this.ghost ? [...this.ghost.history.values()].filter((r) => r.year >= this.ghost.from && r.year <= Math.min(2024, this.y1)) : [];
         let top = this.max;
         if (!top) {
             let m = 0;
-            for (const r of records) for (const s of this.series) m = Math.max(m, s.arvo(r));
+            for (const list of [records, shadow]) for (const r of list) for (const s of this.series) m = Math.max(m, s.arvo(r));
             top = niceMax(m);
         }
         const ticks = [0, top / 2, top];
@@ -137,6 +142,13 @@ export class TimeChart {
             c.fillText(String(y), Math.min(w - tw - 1, Math.max(this.left + tw, X(y))), h - 3);
         }
 
+        if (shadow.length && !this.stacked) {
+            c.save();
+            c.globalAlpha = 0.6;
+            c.setLineDash([2, 4]);
+            this.drawLines(c, shadow, X, Y, 1.5);
+            c.restore();
+        }
         // Tuleva osa historiasta näkyy himmeänä
         for (const pass of ['tuleva', 'mennyt']) {
             c.save();
@@ -171,9 +183,9 @@ export class TimeChart {
         }
     }
 
-    drawLines(c, records, X, Y) {
+    drawLines(c, records, X, Y, width = 2) {
         c.lineJoin = 'round';
-        c.lineWidth = 2;
+        c.lineWidth = width;
         for (const s of this.series) {
             c.strokeStyle = s.vari;
             c.beginPath();
@@ -239,7 +251,8 @@ export class Pyramid {
         let peak = 40;
         for (const v of this.data) peak = Math.max(peak, v);
         const goal = niceMax(peak);
-        this.max += (goal - this.max) * 0.5;
+        // Pehmeä muutos vuodesta toiseen, mutta ajassa hypättäessä heti oikea mittakaava
+        this.max = Math.abs(goal - this.max) > this.max * 0.25 ? goal : this.max + (goal - this.max) * 0.5;
         if (Math.abs(goal - this.max) < 1) this.max = goal;
         const mid = w / 2;
         const gutter = 13;

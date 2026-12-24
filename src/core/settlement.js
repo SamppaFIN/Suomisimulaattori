@@ -108,8 +108,20 @@ export class Settlement {
         });
         this.share = new Float64Array(this.places.length);
         this.drift = new Float64Array(this.places.length).fill(1);
-        /** Osuus luovutettujen alueiden väestöstä, joka asuu kotiseudullaan (sodat muuttavat tätä). */
-        this.cededFactor = 1;
+        /** Pelaa toisin: paikan vetovoima suhteessa todelliseen, ja tavoite, jota kohti se liikkuu. */
+        this.weight = new Float64Array(this.places.length).fill(1);
+        this.weightGoal = new Float64Array(this.places.length).fill(1);
+        this.resetTerritory();
+    }
+
+    /** Luovutetut alueet: kuinka suuri osa alueen väestä asuu siellä (0 = ei kuulu Suomeen). */
+    resetTerritory() {
+        this.hold = { karjala: 0, petsamo: 0 };
+        this.held = { karjala: false, petsamo: false };
+    }
+
+    territoryOf(place) {
+        return !place.ceded ? null : this.regionNames[place.region] === 'Petsamo' ? 'petsamo' : 'karjala';
     }
 
     onLand(x, y, region = -1) {
@@ -141,18 +153,20 @@ export class Settlement {
                 p.radius = 1.4 + 0.3 * Math.sqrt(v);
             } else {
                 v = Math.max(0.2, rural[p.region]);
-                if (p.name === 'Petsamo' && (year < 1920 || year > 1944)) v = 0;
-                if (p.name === 'Luovutettu Karjala' && year < 1812) v = 0;
             }
             if (p.ceded) {
-                share[i] = (v * this.cededFactor) / total;
+                share[i] = (v * this.hold[this.territoryOf(p)]) / total;
                 cededShare += share[i];
             } else {
-                share[i] = v * this.drift[i];
+                share[i] = v * this.drift[i] * this.weight[i];
                 sum += share[i];
             }
         });
         places.forEach((p, i) => { if (!p.ceded) share[i] *= (1 - cededShare) / sum; });
+    }
+
+    advanceWeights() {
+        for (let i = 0; i < this.weight.length; i++) this.weight[i] += (this.weightGoal[i] - this.weight[i]) * 0.06;
     }
 
     /** Tulevaisuudessa kasvukeskukset vetävät väkeä; aluepolitiikka hidastaa keskittymistä. */

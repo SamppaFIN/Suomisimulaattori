@@ -26,7 +26,7 @@
         { "nimi": "Tiivistetään kouluverkkoa", "vaikutus": { "menot": -0.9, "alue": -10, "mieliala": -3 }, "seuraus": "Säästö 0,9 mrd €/v, mutta muutto kasvukeskuksiin kiihtyy." },
         { "nimi": "Lähikoulu säilyy", "vaikutus": { "menot": 0.5, "alue": 6, "mieliala": 2 }, "seuraus": "Maksaa 0,5 mrd €/v, pitää perheitä maaseudulla." }
       ] },
-    { "id": "puolustus", "otsikko": "Puolustusmenot", "teksti": "Naton uusi tavoite on 3,5 prosenttia BKT:stä. Millä aikataululla se täytetään?",
+    { "id": "puolustus", "ehto": ["nato"], "otsikko": "Puolustusmenot", "teksti": "Naton uusi tavoite on 3,5 prosenttia BKT:stä. Millä aikataululla se täytetään?",
       "vaihtoehdot": [
         { "nimi": "Nopeasti", "vaikutus": { "menot": 3.2, "kasvu": [0.08, 6], "mieliala": 2 }, "seuraus": "Menoja 3,2 mrd €/v, tilauksia kotimaiselle teollisuudelle." },
         { "nimi": "Hitaasti", "vaikutus": { "menot": 1.6, "mieliala": -2 }, "seuraus": "Menoja 1,6 mrd €/v, arvostelua kotona ja liittolaisilta." }

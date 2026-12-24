@@ -2,6 +2,9 @@
 import { CLASS, SECTOR, STATUS } from '../core/engine.js';
 
 export const NEUTRAL = '#6f8290';
+/** Rintamalla olevat näkyvät omalla värillään, paitsi ikänäkymässä, jossa vaalein sävy on jo lapsilla. */
+export const SOLDIER = '#ffffff';
+export const SOLDIER_KIND = 4;
 
 export const MODES = {
     toimiala: {

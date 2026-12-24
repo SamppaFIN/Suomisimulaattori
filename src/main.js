@@ -1,11 +1,16 @@
-/** Suomisimulaattori 3.0 – käyttöliittymän kokoaminen ja pelisilmukka. */
+/** Suomisimulaattori 3.1 – käyttöliittymän kokoaminen ja pelisilmukka. */
 import { loadData, eraOf } from './services/data_service.js';
-import { END_YEAR, FIRST_FUTURE_YEAR, PER_DOT, START_YEAR, SimulationEngine } from './core/engine.js';
+import { END_YEAR, FIRST_FUTURE_YEAR, PER_DOT, START_YEAR, SimulationEngine, moveEase } from './core/engine.js';
 import { MapView } from './render/map_view.js';
-import { MODES } from './render/palette.js';
+import { World } from './core/world.js';
+import { frontAt, strengthAt } from './core/war.js';
+import { MODES, SOLDIER } from './render/palette.js';
+import { lowerFirst } from './ui/text.js';
 import { Pyramid, TimeChart, fmt, hideTip, showTip } from './render/charts.js';
 import { Timeline } from './ui/timeline.js';
-import { Government } from './ui/government.js';
+import { Government, LAST_BRANCH_YEAR } from './ui/government.js';
+import { Alternative } from './ui/alternative.js';
+import { radioGroup } from './ui/radio.js';
 import { PersonCard } from './ui/person_card.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,10 +19,19 @@ const MONTHS_PER_SECOND = 12;
 const MONTH_NAMES = 'tammikuu helmikuu maaliskuu huhtikuu toukokuu kesäkuu heinäkuu elokuu syyskuu lokakuu marraskuu joulukuu'.split(' ');
 const clock = () => performance.now() / 1000;
 
-const state = { running: false, speed: 1, carry: 0, last: 0, dirty: true, ready: false, reached: 2024, wanted: null, ended: false };
-const frames = new Map(); // historian tilannekuvat kymmenen vuoden välein, tulevaisuuden viiden
-let head = null; // pisimmälle pelattu tulevaisuus
-let engine; let map; let timeline; let government; let person; let charts; let data;
+const FUTURE = FIRST_FUTURE_YEAR * 12;
+
+const state = { running: false, speed: 1, carry: 0, last: 0, dirty: true, ready: false, wanted: null, rush: false };
+
+/**
+ * Yksi historian kulku. Todellinen on aina olemassa; Pelaa toisin -moodi luo rinnalle toisen.
+ * Aikaleimat ovat kuukausia (vuosi * 12 + kuukausi).
+ * frames: tilannekuvat, joista kelaus jatkaa; head: pisimmälle pelattu hetki;
+ * edits: hetket, joina pelaaja muutti maailmaa; before: tilanne ennen kutakin valintaa.
+ */
+const newRun = (start, alt, history) => ({ start, alt, history, frames: new Map(), head: null, far: start * 12, reached: 2024, edits: new Set(), before: new Map() });
+let real; let run;
+let engine; let map; let timeline; let government; let alternative; let person; let charts; let data;
 
 // ---------- Näkymän päivitys ----------
 
@@ -31,7 +45,9 @@ function refreshText() {
     const y = shownYear();
     const r = record();
     $('vuosi').textContent = y;
-    $('aikakausi').textContent = eraOf(data.eras, y).nimi;
+    const era = eraOf(data.eras, y).nimi;
+    $('aikakausi').textContent = engine.world ? engine.world.era(y, era) : era;
+    refreshWar();
     $('l-vaki').textContent = fmt.int(engine.count * PER_DOT);
     if (r) {
         $('l-elin').textContent = `${fmt.dec(r.lifeExpectancy)} v`;
@@ -44,6 +60,40 @@ function refreshText() {
     $('liuku').setAttribute('aria-valuetext', `${y}, ${MONTH_NAMES[engine.month]}`);
 }
 
+const soldierKey = document.createElement('li');
+soldierKey.id = 'selite-sota';
+soldierKey.hidden = true;
+soldierKey.append(Object.assign(document.createElement('i'), { style: `background:${SOLDIER}` }), 'Rintamalla');
+
+/** Sotarivi: missä kuussa ollaan, paljonko väkeä on poissa kotoa ja montako on kuollut. */
+let warKey = '';
+function refreshWar() {
+    const t = engine.stamp;
+    const list = engine.year > 2024 ? [] : engine.campaigns().filter((w) => engine.awayCount[w.index + 1] || (t > w.from && t < w.to && engine.fallenBy[w.index + 1]))
+        .sort((a, b) => (a.laji === 'siirto') - (b.laji === 'siirto'));
+    const wars = list.filter((w) => w.laji !== 'siirto');
+    const lead = wars[0] || list[0];
+    const rows = [];
+    for (const w of list) {
+        const away = Math.round(strengthAt(w, Math.max(w.from, t - 1)) / 1000) * 1000;
+        if (away) rows.push([fmt.int(away), w.laji === 'sota' && w.molemmat ? 'aseissa molemmin puolin' : w.selite]);
+        const fallen = engine.fallenBy[w.index + 1] * PER_DOT;
+        if (fallen) rows.push([fmt.int(fallen), wars.length > 1 ? `kuollut (${lowerFirst(w.nimi)})` : 'kuollut']);
+    }
+    const title = lead && rows.length ? `${lead.nimi}, ${MONTH_NAMES[engine.month]} ${engine.year}` : '';
+    const key = title + rows.join('|');
+    if (key === warKey) return;
+    warKey = key;
+    soldierKey.lastChild.textContent = lead?.laji === 'tyomaa' ? 'Vallitöissä' : 'Rintamalla';
+    $('sota').hidden = !title;
+    $('sota-nimi').textContent = title;
+    $('sota-luvut').replaceChildren(...rows.map(([n, text]) => {
+        const li = document.createElement('li');
+        li.append(Object.assign(document.createElement('b'), { textContent: n }), ` ${text}`);
+        return li;
+    }));
+}
+
 let eventKey = '';
 function refreshEvent() {
     const date = engine.year + engine.month / 12;
@@ -51,10 +101,12 @@ function refreshEvent() {
     if (engine.economy) {
         const news = engine.economy.newsLog;
         const n = news[news.length - 1];
-        if (!n) current = { vuosi: 2025, otsikko: 'Nyt päätät sinä', teksti: 'Tilastot loppuvat tähän. Säädä Päätökset-välilehdeltä verot, eläkeikä ja palvelut, ja käynnistä aika.' };
+        if (!n) current = { vuosi: 2025, otsikko: 'Nyt päätät sinä', teksti: engine.world ? 'Tästä jatkat omasta Suomestasi. Säädä Päätökset-välilehdeltä verot, eläkeikä ja palvelut, ja käynnistä aika.' : 'Tilastot loppuvat tähän. Säädä Päätökset-välilehdeltä verot, eläkeikä ja palvelut, ja käynnistä aika.' };
         else if (n.tyyppi === 'vaalit') {
             current = { vuosi: n.vuosi, otsikko: `Vaalit ${n.vuosi}`, teksti: n.voitto ? `Hallitus jatkaa. Paikkoja ${n.paikat}/200.` : `Hallitus sai ${n.paikat} paikkaa 200:sta.`, vakava: !n.voitto };
         } else current = n;
+    } else if (engine.world) {
+        current = engine.world.news.at(-1) || { vuosi: run.start, otsikko: 'Historia haarautuu', teksti: 'Tästä eteenpäin käännekohdissa valitset sinä.' };
     } else {
         for (const e of data.events) if (e.vuosi + (e.kk - 1) / 12 <= date + 1e-6) current = e;
     }
@@ -76,14 +128,21 @@ function refreshCharts() {
     const y = shownYear();
     const r = record();
     const last = engine.economy ? END_YEAR : 2024;
-    timeline.draw(engine.history, engine.year + engine.month / 12, state.reached);
+    const ghost = run.alt ? { history: real.history, from: run.start } : null;
+    const world = engine.world;
+    timeline.draw(engine.history, engine.year + engine.month / 12, run.reached, world && { start: run.start, real: real.history, news: world.news, log: world.log });
     if (r && !$('p-vaesto').hidden) {
         charts.pyramid.update(r.pyramid, r.year);
         $('pyramidi-vuosi').textContent = r.year;
-        for (const c of [charts.life, charts.urban]) c.update(engine.history, y, START_YEAR, last);
+        for (const c of [charts.life, charts.urban]) c.update(engine.history, y, START_YEAR, last, ghost);
     }
-    if (!$('p-talous').hidden) for (const c of [charts.work, charts.gdp, charts.debt, charts.jobless]) c.update(engine.history, y, START_YEAR, last);
-    if (!$('p-paatokset').hidden) government.update();
+    if (!$('p-talous').hidden) for (const c of [charts.work, charts.gdp, charts.debt, charts.jobless]) c.update(engine.history, y, START_YEAR, last, ghost);
+    $('rinnalla').hidden = !run.alt || !$('p-paatokset').hidden;
+    if (!$('p-paatokset').hidden) {
+        government.update();
+        $('toisin-valinnat').hidden = !world;
+        alternative.update(run, real.history, engine.stamp >= run.far);
+    }
 }
 
 /** Kaupungit nimetään suurimmasta alkaen; mitä lähempänä, sitä useampi. */
@@ -117,10 +176,11 @@ function frame(ms) {
     const dt = Math.min(0.1, now - state.last);
     state.last = now;
     if (state.running && state.ready) {
-        state.carry += dt * MONTHS_PER_SECOND * state.speed;
+        // Sodissa aika kulkee hitaammin, jotta rintaman ehtii nähdä
+        state.carry += dt * (engine.tempo() ?? MONTHS_PER_SECOND) * state.speed;
         const deadline = performance.now() + 24;
-        while (state.carry >= 1 && state.running && performance.now() < deadline) {
-            state.carry--;
+        while ((state.rush || state.carry >= 1) && state.running && performance.now() < deadline) {
+            state.carry = Math.max(0, state.carry - 1);
             step();
         }
         if (state.carry > 4) state.carry = 4;
@@ -135,21 +195,50 @@ function frame(ms) {
     render(now);
 }
 
+let territoryKey = '';
 function render() {
     const now = clock();
-    const date = engine.year + engine.month / 12;
     if (state.dirty) {
         map.upload(engine);
+        $('selite-sota').hidden = !map.soldiers;
+        const { hold, held } = engine.settlement;
+        const key = [hold.karjala > 0, hold.petsamo > 0, held.karjala, held.petsamo].join();
+        if (key !== territoryKey) {
+            territoryKey = key;
+            map.territory = { hold: { ...hold }, held: { ...held } };
+            state.baseDirty = true;
+        }
         state.dirty = false;
     }
-    if (state.baseDirty || Math.abs(date - map.year) > 0.05) {
-        const border = [1812, 1920, 1940.2, 1941.9, 1944.7].some((b) => map.year < b !== date < b);
-        map.year = date;
-        if (state.baseDirty || border) map.drawBase();
+    if (state.baseDirty) {
+        map.drawBase();
         state.baseDirty = false;
     }
     map.drawDots(now);
-    map.drawLabels(now, labels());
+    map.drawLabels(now, labels(), fronts(now));
+}
+
+/** Rintamalinjat juuri nyt. Linja siirtyy samalla liikkeellä kuin sotilaat, joten ne pysyvät yhdessä. */
+const moving = new Map();
+function fronts(now) {
+    if (engine.year > 2024) return [];
+    const t = engine.stamp - 1; // viimeksi laskettu kuukausi
+    return engine.campaigns().filter((w) => w.front.length && t >= w.from && t < w.to).flatMap((w) => {
+        let m = moving.get(w.index);
+        if (m?.t !== t) {
+            const to = frontAt(w, Math.min(t + 1, w.to - 0.01));
+            const follows = m && t > m.t && t - m.t < 6;
+            m = { t, to, from: follows ? m.shown : to, at: engine.now };
+            moving.set(w.index, m);
+        }
+        const e = map.reduced ? 1 : moveEase(now - m.at);
+        const path = (bend) => m.to.map((line, i) => line.map(([x, y], j) => {
+            const [a, b] = m.from[i][j];
+            return [a + (x - a) * e - (y - b) * bend, b + (y - b) * e + (x - a) * bend];
+        }));
+        m.shown = path(0);
+        return path(0.12 * Math.sin(e * Math.PI)); // sama kaari kuin pisteillä (map_view.js)
+    });
 }
 
 function step() {
@@ -159,21 +248,37 @@ function step() {
     engine.now = clock();
     engine.tick();
     state.dirty = true;
+    const t = engine.stamp;
+    if (run.alt && !engine.economy) {
+        // Jo pelattu osuus toistetaan samoin valinnoin
+        if (t <= run.far && run.edits.has(t)) engine.restore(run.frames.get(t));
+        run.far = Math.max(run.far, t);
+        run.reached = Math.floor(run.far / 12) - 1;
+        if (engine.world.pending) {
+            pause();
+            alternative.showCard();
+            redrawAll();
+            return;
+        }
+    }
     if (engine.year === before) return;
     // Vuosi vaihtui
-    state.reached = Math.max(2024, engine.year - 1);
     if (engine.year === FIRST_FUTURE_YEAR) {
+        if (run.alt) run.frames.set(FUTURE, engine.snapshot());
+        run.reached = 2024;
         pause();
         openTab('paatokset');
         redrawAll();
+        if (run.alt) alternative.showSummary(run, real.history);
         return;
     }
     const e = engine.economy;
     if (!e) {
-        state.reached = Math.max(state.reached, head ? head.year - 1 : 0);
+        if (run.alt && engine.year % 10 === 0 && !run.frames.has(t)) run.frames.set(t, engine.snapshot());
         return;
     }
-    if (engine.year % 5 === 0) frames.set(engine.year, engine.snapshot());
+    run.reached = engine.year - 1;
+    if (engine.year % 5 === 0) run.frames.set(t, engine.snapshot());
     for (const n of e.news) if (n.tyyppi === 'vaalit' && n.voitto) notice(`Vaalit ${n.vuosi}: hallitus jatkaa, ${n.paikat} paikkaa 200:sta`);
     if (e.lost || engine.year > END_YEAR) { finish(); return; }
     if (e.pending) {
@@ -183,17 +288,25 @@ function step() {
     }
 }
 
+/** Unohtaa kaiken hetken t jälkeen. */
+function forgetAfter(t) {
+    for (const key of [...run.frames.keys()]) if (key > t) run.frames.delete(key);
+    for (const y of [...run.history.keys()]) if (y * 12 + 11 >= t) run.history.delete(y);
+    for (const key of [...run.edits]) if (key > t) run.edits.delete(key);
+    run.head = null;
+    run.far = t;
+}
+
 /** Kun aiemmasta vuodesta jatketaan, vanha tulevaisuus unohtuu. */
 function dropAbandonedFuture() {
-    if (engine.month !== 0) return;
-    for (const y of [...frames.keys()]) if (y > engine.year) frames.delete(y);
-    for (const y of [...engine.history.keys()]) if (y > engine.year) engine.history.delete(y);
-    head = null;
+    if (engine.month === 0) forgetAfter(engine.stamp);
 }
 
 function play() {
     if (!state.ready || $('alku').open) return;
     if (engine.economy?.pending) { government.showDecision(); return; }
+    if (engine.world?.pending) { alternative.showCard(); return; }
+    $('paatos').hidden = true;
     if (engine.year > END_YEAR || engine.economy?.lost) { finish(); return; }
     state.running = true;
     paintPlay();
@@ -201,9 +314,10 @@ function play() {
 
 function pause() {
     state.running = false;
+    state.rush = false;
     state.carry = 0;
     paintPlay();
-    try { history.replaceState(null, '', `#${shownYear()}`); } catch { /* upotettu sivu ei aina salli osoitteen muuttamista */ }
+    try { history.replaceState(null, '', run.alt ? `#toisin-${run.start}` : `#${shownYear()}`); } catch { /* upotettu sivu ei aina salli osoitteen muuttamista */ }
 }
 
 function paintPlay() {
@@ -215,28 +329,93 @@ function paintPlay() {
 
 function jump(target) {
     if (!state.ready) return;
-    const year = Math.max(START_YEAR, Math.min(END_YEAR, target));
-    if (engine.economy && engine.year > FIRST_FUTURE_YEAR && (!head || engine.year > head.year)) head = engine.snapshot();
-    const from = year > FIRST_FUTURE_YEAR ? futureFrame(year) : historyFrame(year);
-    engine.restore(from);
+    const now = engine.stamp;
+    if ((run.alt || (engine.economy && now > FUTURE)) && (!run.head || now >= run.head.year * 12 + run.head.month)) run.head = engine.snapshot();
+    const t = Math.max(run.start, Math.min(END_YEAR, target)) * 12;
+    const { head } = run;
+    const headAt = head ? head.year * 12 + head.month : Infinity;
+    engine.restore(t >= headAt ? head : bestFrame(t));
     engine.now = -1000;
-    if (year <= FIRST_FUTURE_YEAR) while (engine.year < year) engine.tick();
+    // Historia lasketaan tarkasti haluttuun vuoteen; tulevaisuudessa pysähdytään lähimpään tallennettuun
+    if (t <= FUTURE) while (engine.stamp < Math.min(t, headAt) && !engine.world?.pending) engine.tick();
+    engine.fallenAt.length = 0;
     lastYear = engine.year;
-    if (!(engine.economy && government.showDecision())) $('paatos').hidden = true;
+    if (!(engine.economy && government.showDecision()) && !alternative.showCard()) $('paatos').hidden = true;
     redrawAll();
 }
 
-function historyFrame(year) {
-    let best = frames.get(START_YEAR);
-    for (const [y, f] of frames) if (y <= Math.min(year, FIRST_FUTURE_YEAR) && y > best.year) best = f;
-    return best;
+/** Viimeisin tilannekuva, joka ei ole hetken t jälkeen. */
+function bestFrame(t) {
+    let at = run.start * 12;
+    for (const key of run.frames.keys()) if (key <= t && key > at) at = key;
+    return run.frames.get(at);
 }
 
-function futureFrame(year) {
-    if (head && year >= head.year) return head;
-    let best = frames.get(FIRST_FUTURE_YEAR);
-    for (const [y, f] of frames) if (y <= year && y > best.year) best = f;
-    return best;
+// ---------- Pelaa toisin ----------
+
+/** Haarauttaa todellisesta historiasta oman, joka alkaa vuoden alusta. */
+function branch(year) {
+    pause();
+    if (run.alt) leaveBranch();
+    const start = Math.max(START_YEAR, Math.min(LAST_BRANCH_YEAR, year));
+    jump(start);
+    run = newRun(start, true, new Map([...real.history].filter(([y]) => y < start)));
+    run.reached = start - 1;
+    engine.history = run.history;
+    World.branch(engine);
+    run.frames.set(run.far, engine.snapshot());
+    showBranch();
+    if (!alternative.showCard()) play();
+}
+
+function leaveBranch() {
+    const year = Math.min(FIRST_FUTURE_YEAR, engine.year);
+    run = real;
+    engine.history = real.history;
+    // Ei tallenneta vaihtoehtoista hetkeä todellisen historian jatkoksi
+    engine.restore(bestFrame(FUTURE));
+    showBranch();
+    jump(year);
+}
+
+function showBranch() {
+    $('haara').hidden = !run.alt;
+    eventKey = '';
+    redrawAll();
+}
+
+function decideCrossroads(option) {
+    const t = engine.stamp;
+    run.before.set(engine.world.pending, engine.snapshot());
+    const result = engine.world.decide(engine, option);
+    run.frames.set(t, engine.snapshot());
+    run.edits.add(t);
+    run.far = Math.max(run.far, t);
+    redrawAll();
+    return result;
+}
+
+/** Palaa valinnan hetkeen. Kaikki sen jälkeinen pelataan uudelleen. */
+function redo(id) {
+    pause();
+    const snapshot = run.before.get(id);
+    const t = snapshot.year * 12 + snapshot.month;
+    forgetAfter(t);
+    run.frames.set(t, snapshot);
+    run.edits.add(t);
+    engine.restore(snapshot);
+    engine.now = -1000;
+    run.reached = snapshot.year - 1;
+    alternative.showCard();
+    redrawAll();
+}
+
+function changeFocus(id) {
+    if (engine.world.focus === id || engine.economy) return;
+    engine.world.focus = id;
+    const t = engine.stamp;
+    run.frames.set(t, engine.snapshot());
+    run.edits.add(t);
 }
 
 // ---------- Loppu ----------
@@ -268,7 +447,7 @@ function finish() {
     $('loppu-lista-otsikko').hidden = !e.log.length;
     $('loppu-paatokset').replaceChildren(...e.log.map((d) => {
         const li = document.createElement('li');
-        li.textContent = `${d.vuosi} ${d.otsikko.replace(/\?$/, '')}: ${d.valinta.toLowerCase()}`;
+        li.textContent = `${d.vuosi} ${d.otsikko.replace(/\?$/, '')}: ${lowerFirst(d.valinta)}`;
         return li;
     }));
     $('loppu-jatka').hidden = engine.year > END_YEAR;
@@ -278,11 +457,11 @@ function finish() {
 
 function restartFuture() {
     $('loppu').close();
-    head = null;
-    engine.restore(frames.get(FIRST_FUTURE_YEAR));
+    run.head = null;
+    engine.restore(run.frames.get(FUTURE));
     engine.rng.state = (Math.random() * 2 ** 32) >>> 0; // uusi onni joka yrityksellä
     dropAbandonedFuture();
-    state.reached = 2024;
+    run.reached = 2024;
     government.showDecision();
     openTab('paatokset');
     redrawAll();
@@ -308,29 +487,6 @@ function openTab(name) {
     refreshCharts();
 }
 
-function radioGroup(container, onPick) {
-    const buttons = [...container.querySelectorAll('[role=radio]')];
-    const select = (button) => {
-        for (const b of buttons) {
-            b.setAttribute('aria-checked', b === button);
-            b.tabIndex = b === button ? 0 : -1;
-        }
-        onPick(button);
-    };
-    buttons.forEach((b, i) => {
-        b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1;
-        b.addEventListener('click', () => select(b));
-        b.addEventListener('keydown', (e) => {
-            const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-            if (!d) return;
-            e.preventDefault();
-            const next = buttons[(i + d + buttons.length) % buttons.length];
-            next.focus();
-            select(next);
-        });
-    });
-}
-
 function setMode(mode) {
     map.setMode(mode);
     $('variselite').replaceChildren(...MODES[mode].luokat.map((l) => {
@@ -339,7 +495,7 @@ function setMode(mode) {
         dot.style.background = l.vari;
         li.append(dot, l.nimi);
         return li;
-    }));
+    }), soldierKey);
     state.dirty = true;
 }
 
@@ -449,7 +605,7 @@ function openTable() {
         for (const text of cells) tr.append(Object.assign(document.createElement(tag), { textContent: text }));
         return tr;
     };
-    const years = [...engine.history.keys()].filter((y) => y % 10 === 0 || y === 2024 || y === state.reached).sort((a, b) => a - b);
+    const years = [...engine.history.keys()].filter((y) => y % 10 === 0 || y === 2024 || y === run.reached).sort((a, b) => a - b);
     $('taulukko').querySelector('thead').replaceChildren(row('th', columns.map((c) => c[0])));
     $('taulukko').querySelector('tbody').replaceChildren(...years.map((y) => row('td', columns.map((c) => c[1](engine.history.get(y))))));
     $('taulukko').showModal();
@@ -460,6 +616,16 @@ function bindControls() {
     $('seuraa').addEventListener('click', () => person.random());
     $('hyppaa-2025').addEventListener('click', () => { pause(); jump(FIRST_FUTURE_YEAR); });
     $('avaa-taulukko').addEventListener('click', openTable);
+    $('pelaa-toisin').addEventListener('click', () => branch(engine.year));
+    $('seuraava').addEventListener('click', () => { play(); state.rush = state.running; });
+    for (const id of ['palaa', 'yhteenveto-palaa']) {
+        $(id).addEventListener('click', () => {
+            pause();
+            $('yhteenveto').close();
+            leaveBranch();
+        });
+    }
+    $('yhteenveto-jatka').addEventListener('click', () => $('yhteenveto').close());
     $('loppu-uusi').addEventListener('click', restartFuture);
     $('loppu-jatka').addEventListener('click', () => {
         engine.economy.continueAfterLoss();
@@ -515,7 +681,16 @@ function bindControls() {
         if (state.running) pause();
         else play();
     });
-    addEventListener('hashchange', () => { const y = Number(location.hash.slice(1)); if (y && y !== shownYear()) { pause(); jump(y); } });
+    addEventListener('hashchange', () => {
+        const link = readLink();
+        if (!link) return;
+        pause();
+        if (link.alt) branch(link.year);
+        else {
+            if (run.alt) leaveBranch();
+            if (link.year !== shownYear()) jump(link.year);
+        }
+    });
     new ResizeObserver(layout).observe($('kartta'));
     document.addEventListener('visibilitychange', () => { if (document.hidden && state.running) pause(); });
 }
@@ -552,7 +727,7 @@ function computeHistory(done) {
         const deadline = performance.now() + 22;
         engine.now = clock();
         while (engine.year < FIRST_FUTURE_YEAR && performance.now() < deadline) {
-            if (engine.month === 0 && engine.year % 10 === 0) frames.set(engine.year, engine.snapshot());
+            if (engine.month === 0 && engine.year % 10 === 0) real.frames.set(engine.stamp, engine.snapshot());
             engine.tick();
         }
         state.dirty = true;
@@ -560,7 +735,8 @@ function computeHistory(done) {
         refreshText();
         $('lataus').textContent = `Lasketaan historiaa: ${shownYear()}`;
         if (engine.year < FIRST_FUTURE_YEAR) { setTimeout(work, 0); return; }
-        frames.set(FIRST_FUTURE_YEAR, engine.snapshot());
+        engine.fallenAt.length = 0;
+        real.frames.set(FUTURE, engine.snapshot());
         $('lataus').hidden = true;
         $('edistyminen').hidden = true;
         done();
@@ -568,30 +744,47 @@ function computeHistory(done) {
     work();
 }
 
-function begin(year) {
-    state.wanted = year;
+/** Osoitteen lopussa voi olla vuosi (#1940) tai haarautuminen (#toisin-1914). */
+function readLink() {
+    const m = /^#(toisin-)?(\d{4})$/.exec(location.hash);
+    if (!m) return null;
+    const year = Number(m[2]);
+    const last = m[1] ? LAST_BRANCH_YEAR : END_YEAR;
+    return year >= START_YEAR && year <= last ? { alt: Boolean(m[1]), year } : null;
+}
+
+function begin(wanted) {
+    state.wanted = wanted;
     if (!state.ready) {
-        for (const b of document.querySelectorAll('[data-alku]')) b.disabled = true;
+        for (const b of document.querySelectorAll('#alku button')) b.disabled = true;
         return;
     }
     if ($('alku').open) $('alku').close();
-    jump(year);
-    if (year === FIRST_FUTURE_YEAR) openTab('paatokset');
-    if (year === START_YEAR) play();
+    if (wanted.alt) {
+        openTab('paatokset');
+        branch(wanted.year);
+        return;
+    }
+    jump(wanted.year);
+    if (wanted.year === FIRST_FUTURE_YEAR) openTab('paatokset');
+    if (wanted.year === START_YEAR) play();
 }
 
 async function start() {
-    const deepLink = Number(location.hash.slice(1));
-    if (deepLink >= START_YEAR && deepLink <= FIRST_FUTURE_YEAR) state.wanted = deepLink;
+    const link = readLink();
+    if (link && link.year <= FIRST_FUTURE_YEAR) state.wanted = link;
     else $('alku').showModal();
-    for (const b of document.querySelectorAll('[data-alku]')) b.addEventListener('click', () => begin(Number(b.dataset.alku)));
-    $('alku').addEventListener('cancel', (e) => { e.preventDefault(); begin(START_YEAR); });
+    for (const b of document.querySelectorAll('[data-alku]')) b.addEventListener('click', () => begin({ year: Number(b.dataset.alku) }));
+    for (const b of document.querySelectorAll('[data-toisin]')) b.addEventListener('click', () => begin({ year: Number(b.dataset.toisin), alt: true }));
+    $('alku').addEventListener('cancel', (e) => { e.preventDefault(); begin({ year: START_YEAR }); });
 
     data = await loadData();
     engine = new SimulationEngine(data);
+    run = real = newRun(START_YEAR, false, engine.history);
     map = new MapView({ base: $('pohja'), dots: $('pisteet'), labels: $('nimet') }, data);
     timeline = new Timeline($('jana'), $('liuku'), data);
     government = new Government(engine, { onDecide: play });
+    alternative = new Alternative(engine, { decide: decideCrossroads, continue: play, redo, focus: changeFocus });
     person = new PersonCard(engine, map, { onChange: () => {} });
     createCharts();
     bindMap();

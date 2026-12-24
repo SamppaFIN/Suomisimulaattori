@@ -3,6 +3,8 @@ import { ELECTION_LINE, POLICIES } from '../core/economy.js';
 import { fmt } from '../render/charts.js';
 
 const $ = (id) => document.getElementById(id);
+/** Viimeinen vuosi, josta vaihtoehtohistoria voi haarautua: sen jälkeen ei ole enää käännekohtia. */
+export const LAST_BRANCH_YEAR = 2022;
 const BUDGET = {
     elakkeet: 'Eläkkeet', sote: 'Terveys ja hoiva', koulutus: 'Koulutus', perhe: 'Perheet', turva: 'Perusturva ja työttömyys',
     alue: 'Aluetuki', muut: 'Hallinto, puolustus, tiet', korot: 'Velan korot',
@@ -49,7 +51,8 @@ export class Government {
     /** Vastaako näkymä pelitilaa: kutsutaan vuoden vaihtuessa ja kelatessa. */
     update() {
         const e = this.engine.economy;
-        $('ennen-2025').hidden = Boolean(e);
+        $('ennen-2025').hidden = Boolean(e || this.engine.world);
+        $('pelaa-toisin').textContent = `Pelaa toisin vuodesta ${Math.min(LAST_BRANCH_YEAR, this.engine.year)}`;
         $('hallitus').hidden = !e;
         if (!e) return;
         for (const [id, { input, paint }] of Object.entries(this.inputs)) {
@@ -88,6 +91,7 @@ export class Government {
         const card = e && e.data.decisions.find((d) => d.id === e.pending);
         $('paatos').hidden = !card;
         if (!card) return false;
+        $('d-laji').hidden = true;
         $('d-otsikko').textContent = card.otsikko;
         $('d-teksti').textContent = card.teksti;
         $('d-vaihtoehdot').replaceChildren(...card.vaihtoehdot.map((v, k) => {
