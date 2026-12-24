@@ -1,0 +1,105 @@
+{
+  "kuvaus": "Tulevaisuuden päätöskortit ja yllätykset. Vaikutus: luku tai [luku, vuosia]. kasvu = %-yks BKT:hen vuodessa, menot = mrd €/v, velka = mrd € kerralla, tyollisyys = %-yks, syntyvyys = lasta/nainen, muutto = hlö/v, alue = aluetuen pistettä, elinika = kuolevuuden lisälasku %/v, mieliala = kannatuspistettä hetkellisesti.",
+  "paatokset": [
+    { "id": "itarata", "otsikko": "Tunnin juna Turkuun ja Itärata", "teksti": "Ratahankkeet maksaisivat miljardeja, mutta laajentaisivat työssäkäyntialuetta. Rakennetaanko?",
+      "vaihtoehdot": [
+        { "nimi": "Rakennetaan molemmat", "vaikutus": { "velka": 7, "kasvu": [0.12, 15], "alue": 4, "mieliala": 1 }, "seuraus": "Velkaa 7 mrd €, hieman lisää kasvua 15 vuodeksi." },
+        { "nimi": "Korjataan nykyiset radat", "vaikutus": { "velka": 2, "alue": 6 }, "seuraus": "Velkaa 2 mrd €, tukee koko maan yhteyksiä." }
+      ] },
+    { "id": "ydinvoima", "otsikko": "Lisää ydinvoimaa?", "teksti": "Teollisuus sähköistyy ja kulutus kasvaa. Uusi voimala valmistuisi 2030-luvun lopulla, jos valtio kantaa osan riskistä.",
+      "vaihtoehdot": [
+        { "nimi": "Valtio mukaan hankkeeseen", "vaikutus": { "velka": 6, "kasvu": [0.15, 14] }, "seuraus": "Velkaa 6 mrd €, vakaata sähköä teollisuudelle." },
+        { "nimi": "Markkinat ratkaisevat", "vaikutus": { "kasvu": [0.05, 8], "mieliala": 1 }, "seuraus": "Ei velkaa, pienempi hyöty tuuli- ja aurinkovoimasta." }
+      ] },
+    { "id": "lyhyt_tyoviikko", "otsikko": "Nelipäiväinen työviikko", "teksti": "Kansalaisaloite lyhyemmästä työviikosta keräsi 200 000 allekirjoitusta.",
+      "vaihtoehdot": [
+        { "nimi": "Siirrytään asteittain", "vaikutus": { "tyollisyys": -2.2, "syntyvyys": 0.05, "mieliala": 9 }, "seuraus": "Suosittu, mutta tehtyä työtä on vähemmän." },
+        { "nimi": "Hylätään", "vaikutus": { "mieliala": -4 }, "seuraus": "Kannatus laskee hetkeksi." }
+      ] },
+    { "id": "perustulo", "otsikko": "Perustulo", "teksti": "Kokeilun jälkeen on aika päättää: korvataanko perusturvan etuudet yhdellä perustulolla?",
+      "vaihtoehdot": [
+        { "nimi": "Perustulo koko maahan", "vaikutus": { "menot": 3.5, "tyollisyys": 0.5, "mieliala": 4 }, "seuraus": "Menoja 3,5 mrd € lisää, työn vastaanottaminen helpottuu." },
+        { "nimi": "Yhtenäistetään nykyiset tuet", "vaikutus": { "menot": -0.4, "mieliala": -1 }, "seuraus": "Pieni säästö." }
+      ] },
+    { "id": "kouluverkko", "otsikko": "Tyhjenevät koulut", "teksti": "Joka kolmannessa kunnassa syntyy alle 30 lasta vuodessa. Lakkautetaanko pieniä kouluja?",
+      "vaihtoehdot": [
+        { "nimi": "Tiivistetään kouluverkkoa", "vaikutus": { "menot": -0.9, "alue": -10, "mieliala": -3 }, "seuraus": "Säästö 0,9 mrd €/v, mutta muutto kasvukeskuksiin kiihtyy." },
+        { "nimi": "Lähikoulu säilyy", "vaikutus": { "menot": 0.5, "alue": 6, "mieliala": 2 }, "seuraus": "Maksaa 0,5 mrd €/v, pitää perheitä maaseudulla." }
+      ] },
+    { "id": "puolustus", "otsikko": "Puolustusmenot", "teksti": "Naton uusi tavoite on 3,5 prosenttia BKT:stä. Millä aikataululla se täytetään?",
+      "vaihtoehdot": [
+        { "nimi": "Nopeasti", "vaikutus": { "menot": 3.2, "kasvu": [0.08, 6], "mieliala": 2 }, "seuraus": "Menoja 3,2 mrd €/v, tilauksia kotimaiselle teollisuudelle." },
+        { "nimi": "Hitaasti", "vaikutus": { "menot": 1.6, "mieliala": -2 }, "seuraus": "Menoja 1,6 mrd €/v, arvostelua kotona ja liittolaisilta." }
+      ] },
+    { "id": "osaajat", "otsikko": "Kilpailu osaajista", "teksti": "Yritykset pyytävät pikakaistaa: työlupa viikossa, kotouttaminen työpaikalla ja kielikurssit valtion piikkiin.",
+      "vaihtoehdot": [
+        { "nimi": "Avataan pikakaista", "vaikutus": { "muutto": 7000, "tyollisyys": 0.4, "menot": 0.3, "mieliala": -1 }, "seuraus": "7 000 muuttajaa lisää vuodessa, työllisyys paranee." },
+        { "nimi": "Panostetaan kotimaiseen koulutukseen", "vaikutus": { "menot": 0.5, "tyollisyys": 0.5, "mieliala": 1 }, "seuraus": "Maksaa 0,5 mrd €/v, työllisyys paranee." }
+      ] },
+    { "id": "paivakoti", "otsikko": "Maksuton varhaiskasvatus", "teksti": "Syntyvyys on ennätysalhaalla. Poistetaanko päiväkotimaksut kaikilta?",
+      "vaihtoehdot": [
+        { "nimi": "Maksuton kaikille", "vaikutus": { "menot": 0.7, "syntyvyys": 0.05, "tyollisyys": 0.4, "mieliala": 4 }, "seuraus": "Maksaa 0,7 mrd €/v, tukee syntyvyyttä ja työssäkäyntiä." },
+        { "nimi": "Pidetään maksut", "vaikutus": { "mieliala": -1 }, "seuraus": "Ei muutosta talouteen." }
+      ] },
+    { "id": "tekoaly", "otsikko": "Tekoäly julkisiin palveluihin", "teksti": "Hallinto, terveydenhuollon kirjaukset ja neuvonta voitaisiin automatisoida laajasti.",
+      "vaihtoehdot": [
+        { "nimi": "Otetaan käyttöön laajasti", "vaikutus": { "menot": -2.2, "kasvu": [0.1, 10], "tyollisyys": -0.5, "mieliala": -4 }, "seuraus": "Säästö 2,2 mrd €/v, mutta työpaikkoja katoaa." },
+        { "nimi": "Edetään kokeiluin", "vaikutus": { "menot": -0.7, "mieliala": 1 }, "seuraus": "Säästö 0,7 mrd €/v." }
+      ] },
+    { "id": "metsat", "otsikko": "Metsien käyttö", "teksti": "Hiilinielu on huvennut. Hakkuiden rajaaminen auttaisi ilmastotavoitteissa, mutta osuisi maakuntien vientiteollisuuteen.",
+      "vaihtoehdot": [
+        { "nimi": "Rajoitetaan hakkuita", "vaikutus": { "kasvu": [-0.1, 8], "alue": -3, "menot": -0.5, "mieliala": 1 }, "seuraus": "Kasvu hidastuu, päästöyksiköiden ostot vähenevät." },
+        { "nimi": "Jatketaan nykytasolla", "vaikutus": { "menot": 0.6, "alue": 2, "mieliala": -1 }, "seuraus": "Teollisuus jatkaa, valtio ostaa päästöyksiköitä 0,6 mrd €/v." }
+      ] },
+    { "id": "perintovero", "otsikko": "Perintövero", "teksti": "Suurten ikäluokkien omaisuus siirtyy seuraavalle polvelle. Mitä perintöverolle tehdään?",
+      "vaihtoehdot": [
+        { "nimi": "Poistetaan", "vaikutus": { "menot": 1, "kasvu": [0.05, 10], "mieliala": 3 }, "seuraus": "Julkinen talous menettää noin 1 mrd €/v." },
+        { "nimi": "Kiristetään suurimpia perintöjä", "vaikutus": { "menot": -0.7, "mieliala": -3 }, "seuraus": "Tuloja 0,7 mrd €/v lisää." }
+      ] },
+    { "id": "sokerivero", "otsikko": "Kansanterveys", "teksti": "Uusi ohjelma verottaisi sokeria ja tupakkaa sekä veisi liikuntatunnin jokaiseen koulupäivään.",
+      "vaihtoehdot": [
+        { "nimi": "Käynnistetään ohjelma", "vaikutus": { "elinika": 0.2, "menot": -0.3, "mieliala": -2 }, "seuraus": "Elinikä pitenee hieman nopeammin." },
+        { "nimi": "Jokainen päättää itse", "vaikutus": { "mieliala": 2 }, "seuraus": "Ei muutosta terveyteen." }
+      ] },
+    { "id": "lappi", "otsikko": "Kaivos Lappiin", "teksti": "Akkumetallien esiintymä toisi satoja työpaikkoja, mutta sijaitsee vesistön ja poronhoitoalueen reunalla.",
+      "vaihtoehdot": [
+        { "nimi": "Myönnetään lupa", "vaikutus": { "kasvu": [0.08, 12], "alue": 4, "mieliala": -2 }, "seuraus": "Vientiä ja työtä pohjoiseen, kiistaa ympäristöstä." },
+        { "nimi": "Suojellaan alue", "vaikutus": { "mieliala": 1 }, "seuraus": "Luonto ja elinkeinot säilyvät ennallaan." }
+      ] },
+    { "id": "etatyo", "otsikko": "Kaksi kotikuntaa", "teksti": "Etätyö on tullut jäädäkseen. Saako veronsa jakaa kahden kunnan kesken?",
+      "vaihtoehdot": [
+        { "nimi": "Kaksoiskuntalaisuus käyttöön", "vaikutus": { "alue": 9, "menot": 0.2, "mieliala": 2 }, "seuraus": "Muutto kasvukeskuksiin hidastuu." },
+        { "nimi": "Yksi kotikunta riittää", "vaikutus": {}, "seuraus": "Ei muutosta." }
+      ] },
+    { "id": "elakerahastot", "otsikko": "Eläkerahastojen riskit", "teksti": "Työeläkerahastot voisivat hakea parempaa tuottoa ottamalla enemmän riskiä.",
+      "vaihtoehdot": [
+        { "nimi": "Sallitaan lisää osakkeita", "vaikutus": { "menot": -1.3, "mieliala": -1 }, "seuraus": "Paremmat tuotot keventävät julkista taloutta 1,3 mrd €/v." },
+        { "nimi": "Pelataan varman päälle", "vaikutus": { "mieliala": 1 }, "seuraus": "Ei muutosta." }
+      ] },
+    { "id": "asunnot", "alkaen": 2030, "otsikko": "Asuntopula kasvukeskuksissa", "teksti": "Vuokrat karkaavat Helsingissä ja Tampereella, ja nuoret lykkäävät perheen perustamista.",
+      "vaihtoehdot": [
+        { "nimi": "Valtio rakennuttaa 50 000 asuntoa", "vaikutus": { "velka": 5, "syntyvyys": 0.04, "alue": -6, "mieliala": 4 }, "seuraus": "Velkaa 5 mrd €, helpottaa nuorten asumista." },
+        { "nimi": "Kevennetään kaavoitusta", "vaikutus": { "kasvu": [0.06, 10], "alue": -4 }, "seuraus": "Rakentaminen piristyy, keskittyminen jatkuu." }
+      ] },
+    { "id": "arktinen", "alkaen": 2040, "otsikko": "Arktinen meriyhteys", "teksti": "Koillisväylä on auki puolet vuodesta. Rata Jäämerelle tekisi Rovaniemestä logistiikan solmun.",
+      "vaihtoehdot": [
+        { "nimi": "Rakennetaan rata", "vaikutus": { "velka": 5, "alue": 10, "kasvu": [0.07, 15] }, "seuraus": "Velkaa 5 mrd €, pohjoinen vahvistuu." },
+        { "nimi": "Jätetään muille", "vaikutus": {}, "seuraus": "Ei muutosta." }
+      ] },
+    { "id": "vanhuus", "alkaen": 2038, "otsikko": "Suuret ikäluokat hoivassa", "teksti": "Hoivapaikat loppuvat kesken. Kuka hoitaa ja kuka maksaa?",
+      "vaihtoehdot": [
+        { "nimi": "Julkinen hoivatakuu", "vaikutus": { "menot": 2.4, "elinika": 0.15, "mieliala": 5 }, "seuraus": "Maksaa 2,4 mrd €/v, hoitoon pääsee ajoissa." },
+        { "nimi": "Hoivavakuutus ja omaisten tuki", "vaikutus": { "menot": 0.6, "tyollisyys": -0.5, "mieliala": -3 }, "seuraus": "Halvempi, mutta osa omaisista jää pois töistä." }
+      ] }
+  ],
+  "yllatykset": [
+    { "otsikko": "Maailmankaupan taantuma", "teksti": "Viennin kysyntä putoaa ja työttömyys nousee.", "vakava": true, "vaikutus": { "kasvu": -4, "mieliala": -5 } },
+    { "otsikko": "Uusi pandemia", "teksti": "Sairaalat täyttyvät ja kuolleisuus nousee vuoden ajaksi.", "vakava": true, "vaikutus": { "kasvu": -3, "kuolleisuus": 22, "mieliala": 1 } },
+    { "otsikko": "Pankkikriisi Euroopassa", "teksti": "Valtio joutuu pääomittamaan pankkeja.", "vakava": true, "vaikutus": { "kasvu": -5, "velka": 8, "mieliala": -5 } },
+    { "otsikko": "Energiakriisi", "teksti": "Sähkön ja polttoaineiden hinnat kaksinkertaistuvat.", "vakava": true, "vaikutus": { "kasvu": -2.5, "mieliala": -4 } },
+    { "otsikko": "Suomalainen läpimurto", "teksti": "Kvanttitekniikan yritys kasvaa maailman kärkeen ja vetää muut mukaansa.", "vaikutus": { "kasvu": [1.1, 3], "mieliala": 4 } },
+    { "otsikko": "Puhtaan teollisuuden investoinnit", "teksti": "Edullinen sähkö tuo terästä, vetyä ja datakeskuksia rannikolle.", "vaikutus": { "kasvu": [0.8, 4], "alue": [6, 10], "mieliala": 3 } },
+    { "otsikko": "Metsäpalokesä", "teksti": "Ennätyskuiva kesä polttaa metsää Kainuussa ja Pohjois-Karjalassa.", "vakava": true, "vaikutus": { "kasvu": -0.7, "velka": 1, "mieliala": -2 } },
+    { "otsikko": "Hyvien uutisten vuosi", "teksti": "Suomi on taas maailman onnellisin maa, ja vienti vetää.", "vaikutus": { "kasvu": 1.5, "mieliala": 5 } }
+  ]
+}
