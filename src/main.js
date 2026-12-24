@@ -203,7 +203,7 @@ function pause() {
     state.running = false;
     state.carry = 0;
     paintPlay();
-    history.replaceState(null, '', `#${shownYear()}`);
+    try { history.replaceState(null, '', `#${shownYear()}`); } catch { /* upotettu sivu ei aina salli osoitteen muuttamista */ }
 }
 
 function paintPlay() {
